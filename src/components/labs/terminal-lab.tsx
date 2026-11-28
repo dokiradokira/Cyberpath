@@ -13,7 +13,7 @@ export function TerminalLab({ id = "terminal-sim" }: { id?: string }) {
   const [term, setTerm] = useState<TerminalState>(createTerminal);
   const [input, setInput] = useState("");
   const [predicted, setPredicted] = useState("");
-  const [pwdRan, setPwdRan] = useState(false);
+  const [observedDirectory, setObservedDirectory] = useState("");
   const ready = useLabReady();
   const output = useRef<HTMLPreElement>(null);
   const missions = terminalMissions(term);
@@ -22,15 +22,15 @@ export function TerminalLab({ id = "terminal-sim" }: { id?: string }) {
     const line = input;
     setInput("");
     setTerm((current) => runCommand(current, line));
-    if (line.trim() === "pwd") setPwdRan(true);
+    if (line.trim() === "pwd") setObservedDirectory(term.cwd);
     requestAnimationFrame(() => {
-      if (output.current) output.current.scrollTop = output.current.scrollHeight;
+      if (output.current)
+        output.current.scrollTop = output.current.scrollHeight;
     });
   }
 
   return (
     <div role="group" id={id} aria-label="Linux terminal lab">
-
       <h3 lang="en">A safe Linux shell in your browser</h3>
       <p lang="en">
         This shell reads commands against a simulated file system. It never
@@ -54,14 +54,25 @@ export function TerminalLab({ id = "terminal-sim" }: { id?: string }) {
       </div>
       {predicted !== "" && (
         <p role="status" lang="en">
-          {pwdRan
-            ? predicted === "/home/student"
-              ? "Correct: ~ expands to the home directory /home/student, which is why pwd prints that path."
-              : `Not quite: pwd printed /home/student, so ~ expands to /home/student rather than ${predicted}.`
+          {observedDirectory
+            ? `${predicted === "/home/student" ? "Correct" : "Not quite"}: ~ expands to /home/student. pwd printed ${observedDirectory}, the current working directory. Try cd ~ followed by pwd to compare them.`
             : "Now run pwd to check your prediction."}
         </p>
       )}
 
+      <details>
+        <summary>路径预测与模拟范围</summary>
+        <p lang="en">
+          Predict the next prompt after cd projects from home. Then predict
+          which file cat ../readme.txt will read. Run one command at a time and
+          compare the prompt and output with your notes. Return with cd ~ before
+          the file mission.
+        </p>
+        <p>
+          仅支持简单 echo 重定向与数字 chmod；不模拟通用管道、独立
+          stderr、符号链接、ACL 或实际授权。权限实验验证的是元数据变化。
+        </p>
+      </details>
       <pre
         ref={output}
         role="log"
@@ -128,7 +139,7 @@ export function TerminalLab({ id = "terminal-sim" }: { id?: string }) {
             setTerm(createTerminal());
             setInput("");
             setPredicted("");
-            setPwdRan(false);
+            setObservedDirectory("");
           }}
           disabled={!ready}
         >

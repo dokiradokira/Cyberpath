@@ -77,6 +77,25 @@ git push origin feature/v2.2-learning-experience
 
 ## 交接记录
 
+### Agent Handoff — 2026-11-28 Asia/Shanghai（Lesson 06 教学升级）
+
+- Previous Agent: Codex；基线为已通过 master CI 的 Lesson 05 合并提交。
+- Current Development Phase: Lesson 06 本地开发，等待 DSH 独立评审。
+- Branch: `feature/lesson-06-learning-experience`。
+- HEAD: 提交前基线 `a267b67`；最终本地交接提交用 `git log -1 --format="%H %s" -- docs/AGENT_HANDOFF.md` 核对。
+- Working Tree Status: 差异限 Lesson 06 和必要测试、交接；README 用户修改排除。
+- Latest Completed Task: 八章重写、八幅 SVG、章内共享终端、词汇、分层练习和旧五题到七题兼容。
+- Changed Files: 课程数据、LinuxWorkshop、LessonView、TerminalLab、样式、题目映射与旧摘要校验、基础与 Lesson 06 回归、状态和审查包。
+- Tests Actually Run: TypeScript、ESLint、单元、构建、定向 Playwright、完整浏览器与 LAN；实际结果见审查包。
+- Test Results: [Lesson 06 审查包](LESSON_06_REVIEW_PACKAGE.md)。
+- CI Status: 本阶段仅本地，未推送；基线 CI 成功。
+- Uncommitted Changes: 用户 README 不暂存；以最终 git status 为准。
+- Unpushed Commits: 本地阶段提交未获推送授权。
+- Known Issues: 真机键盘、VoiceOver、真实 Linux 操作待验证；虚拟终端限制见能力对照表。
+- Remaining Tasks: 独立教学审查和真机体验。
+- Next Recommended Action: 核对路径、授权和流的技术表述，走完同一终端的文件和权限任务。
+- Important Warnings: 不推送、合并或部署；勿替换用户 README。模拟器不执行真实命令。
+
 ### Agent Handoff — Lesson 05 第三轮送审修复
 
 - Previous Agent: Codex，按用户提供的 DSH 二审问题修复。

@@ -214,7 +214,9 @@ test("favorites can remove a locked quiz word and navigate the shrinking queue",
     p,
   );
   await page.goto("/vocabulary");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await page.getByLabel("学习状态", { exact: true }).selectOption("saved");
+  await expect(page.getByText("当前筛选：2 个词汇", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "释义测验", exact: true }).click();
   await page.getByRole("button", { name: "数据包", exact: true }).click();
   await page.getByRole("button", { name: "取消收藏", exact: true }).click();

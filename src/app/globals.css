@@ -2986,3 +2986,71 @@ button,
     scrollbar-width: thin;
   }
 }
+
+.linux-workshop {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  margin-block: 1.25rem;
+}
+.linux-workshop a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.linux-figure {
+  margin: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.linux-figure svg {
+  display: block;
+  width: 100%;
+  max-width: 29rem;
+  margin-inline: auto;
+}
+.linux-figure rect {
+  fill: var(--raised);
+  stroke: var(--line);
+}
+.linux-figure path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.5;
+}
+.linux-figure text {
+  fill: var(--text);
+  text-anchor: middle;
+  font:
+    600 11px system-ui,
+    sans-serif;
+}
+.linux-figure .linux-figure-hint {
+  fill: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+.linux-figure figcaption {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-top: 0.4rem;
+  line-height: 1.65;
+}
+#lab-terminal {
+  scroll-margin-top: 88px;
+  min-width: 0;
+}
+#lab-terminal :is(input, button) {
+  min-height: 44px;
+  scroll-margin-block: 78px 12px;
+}
+#terminal-command {
+  width: 100%;
+}
+#lab-terminal .device-buttons {
+  flex-wrap: wrap;
+}
+#lab-terminal .device-buttons > span {
+  flex-basis: 100%;
+}

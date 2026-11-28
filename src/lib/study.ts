@@ -38,6 +38,8 @@ export const topicSections: Record<string, string> = {
   l3: "lin-permissions",
   l4: "lin-pipes",
   l5: "lin-safety",
+  l6: "lin-permissions",
+  l7: "lin-pipes",
 };
 export function makeAttempt(
   lesson: Lesson,

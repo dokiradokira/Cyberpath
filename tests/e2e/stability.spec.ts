@@ -63,7 +63,9 @@ test("F03 practice queue advances from two to one and completes at zero", async 
     p,
   );
   await page.goto("/vocabulary");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await page.getByLabel("学习状态", { exact: true }).selectOption("practice");
+  await expect(page.getByText("当前筛选：2 个词汇", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "释义测验", exact: true }).click();
   await page.getByRole("button", { name: "数据包", exact: true }).click();
   await expect(page.locator(".meaning-options button:enabled")).toHaveCount(0);

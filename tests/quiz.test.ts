@@ -6,7 +6,11 @@ it("provides six complete lessons and five metadata previews", () => {
   expect(lessons.filter((l) => !l.available)).toHaveLength(5);
   for (const l of availableLessons) {
     expect(l.sections.length).toBeGreaterThanOrEqual(6);
-    const count = l.id === "operating-systems-basics" ? 7 : 5;
+    const count = ["operating-systems-basics", "linux-command-line"].includes(
+      l.id,
+    )
+      ? 7
+      : 5;
     expect(l.quiz).toHaveLength(count);
     expect(new Set(l.quiz.map((q) => q.id)).size).toBe(count);
     for (const q of l.quiz) {

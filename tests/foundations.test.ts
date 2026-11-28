@@ -31,11 +31,9 @@ it("adds exactly three available foundations lessons after the published course"
     expect(labInfo[meta.lab as keyof typeof labInfo]?.title).toBeTruthy();
     expect(lesson.sections.length).toBeGreaterThanOrEqual(7);
     expect(lesson.quiz).toHaveLength(
-      lesson.id === "operating-systems-basics" ? 7 : 5,
+      lesson.id === "how-computers-work" ? 5 : 7,
     );
-    expect(lesson.exercises).toHaveLength(
-      lesson.id === "linux-command-line" ? 3 : 4,
-    );
+    expect(lesson.exercises).toHaveLength(4);
     expect(lesson.vocabulary.length).toBeGreaterThanOrEqual(5);
     expect(lesson.commands.length).toBeGreaterThanOrEqual(3);
     // The new lessons must be reachable in display order, not appended at random.
@@ -68,11 +66,12 @@ it("writes teaching depth with goals, cases, exercises and targeted feedback", (
     expect(lesson.brief!.technicalGoals.length).toBeGreaterThanOrEqual(4);
     expect(lesson.brief!.englishGoals.length).toBeGreaterThanOrEqual(3);
     expect(lesson.brief!.completion).toMatch(/[\u4e00-\u9fff]/);
-    expect(lesson.exercises!.map((e) => e.level)).toEqual(
-      lesson.id !== "linux-command-line"
-        ? ["Understand", "Apply", "Reason", "Explain"]
-        : ["Understand", "Apply", "Reason"],
-    );
+    expect(lesson.exercises!.map((e) => e.level)).toEqual([
+      "Understand",
+      "Apply",
+      "Reason",
+      "Explain",
+    ]);
     expect(new Set(lesson.exercises!.map((e) => e.id ?? e.level)).size).toBe(
       lesson.exercises!.length,
     );

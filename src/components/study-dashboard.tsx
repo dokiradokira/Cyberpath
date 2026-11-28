@@ -1,4 +1,5 @@
 "use client";
+import { quizPercent } from "../lib/quiz-scores";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { availableLessons } from "../content/lessons";
@@ -116,7 +117,7 @@ export function StudyDashboard() {
                 .reverse()
                 .map((a) => ({
                   ...a,
-                  percent: Math.round((a.score / a.total) * 100),
+                  percent: quizPercent(a),
                 })),
             );
             setQueryError("");
@@ -140,7 +141,7 @@ export function StudyDashboard() {
             setRecent(
               rows.map((a) => ({
                 ...a,
-                percent: Math.round((a.score / a.total) * 100),
+                percent: quizPercent(a),
               })),
             );
         })
@@ -236,10 +237,7 @@ export function StudyDashboard() {
           <button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
             较新记录
           </button>
-          <button
-            disabled={!hasMore}
-            onClick={() => setPage((p) => p + 1)}
-          >
+          <button disabled={!hasMore} onClick={() => setPage((p) => p + 1)}>
             更早记录
           </button>
         </div>

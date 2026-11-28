@@ -193,3 +193,48 @@ it("rejects malformed history atomically and protects the raw original", () => {
     expect(readProgress({ getItem: () => raw }).status).toBe("read-error");
   }
 });
+
+it("retains five-question OS attempts alongside seven-question attempts after backup roundtrip", () => {
+  const lesson = availableLessons.find(
+    ({ id }) => id === "operating-systems-basics",
+  )!;
+  const correct = Object.fromEntries(lesson.quiz.map((q) => [q.id, q.answer]));
+  const at = "2026-11-26T01:00:00Z";
+  const old = makeAttempt(
+    { ...lesson, quiz: lesson.quiz.slice(0, 5) },
+    correct,
+    "quiz",
+    "old-os",
+    at,
+  );
+  const next = makeAttempt(
+    lesson,
+    { ...correct, o7: 0 },
+    "quiz",
+    "new-os",
+    "2026-11-26T02:00:00Z",
+  );
+  const restored = parseProgress(
+    JSON.stringify(saveAttempt(saveAttempt(initialProgress(), old), next)),
+  );
+  expect(
+    scoreTrend(restored, lesson.id).map(({ total, percent }) => [
+      total,
+      percent,
+    ]),
+  ).toEqual([
+    [5, 100],
+    [7, 85.7],
+  ]);
+  expect(
+    next.questions.slice(-2).map(({ id, sectionId }) => [id, sectionId]),
+  ).toEqual([
+    ["o6", "osb-scheduling"],
+    ["o7", "osb-scheduling"],
+  ]);
+  expect(
+    wrongQuestions(restored, lesson.id, "osb-scheduling").map(
+      ({ question }) => question.id,
+    ),
+  ).toEqual(["o7"]);
+});

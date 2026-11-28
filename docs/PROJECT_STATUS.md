@@ -1,5 +1,23 @@
 # CyberPath 项目状态
 
+## Lesson 05 第三轮送审修复
+
+在 `feature/lesson-05-learning-experience`、基线 `e21830f` 上修复混合题数成绩排名与旧五题摘要读取，加入 RR q=2 计算练习及移动遮挡回归。README 原改动保留，Lesson 04／06 内容块与基线一致。实现、测试和真机清单见 [第三轮送审记录](LESSON_05_FINAL_REVIEW.md)。此阶段停在本地，等待独立审查。
+
+本地 TypeScript、ESLint、生产构建、单元 163/163、最终完整 Chromium／WebKit 136/136、LAN 2/2 通过。真机 VoiceOver、系统选择器与外接键盘仍待验收。无远程 CI。
+
+## Lesson 05 独立审查首轮修复（2026-11-26）
+
+在原样板分支 `feature/lesson-05-learning-experience`、HEAD `e21830f` 上修复两项阻断和八项教学／交互问题。调度有两道正式计分题及逐选项反馈，纠正缺页与回收，加入调度目标、连续 SVG 时段、窄屏调度实验及独立指标说明。完整题目、反馈及手工调度复算见 [审查修复记录](LESSON_05_REVIEW_FIX.md)。课程 ID、既有题目 ID 与答案索引、存储结构、Lesson 04/06 源码及 README 用户修改保留。
+
+本地 TypeScript、ESLint、生产构建、160/160 单元、LAN 2/2、Lesson 05 定向 4/4 通过。浏览器完整首跑 127/128，修正一个 WebKit 导入提示定位时序后，受影响用例双引擎复跑 2/2，未再次执行完整套件。当前工作保留在本地，等待 DSH 第二轮独立审查与真机验收。
+
+## Lesson 05 调度章节样板（2026-11-18）
+
+在用户预建的 `feature/lesson-05-learning-experience`、基线 `e21830f` 上完成 `osb-scheduling` 样板，等待用户与 DSH 教学审查。课程内和实验中心共用 OsLab；原创 SVG 时间线、FCFS 算例、先预测后运行、四项时间指标及分段结果解释。保留课程、章节、题目和实验 ID，Lesson 04/06 内容、存储与 README 用户修改保持原样。
+
+本地 TypeScript、ESLint、153 项单元测试、生产构建与 Chromium/WebKit 定向 14 项通过。390px、触摸、键盘与 reduced-motion 已覆盖。截图在忽略的 test-results 内。尚未进行真机、独立教学审查或 CI；本轮不提交。
+
 ## 当前阶段：Lesson 04 FINAL 微调（2026-11-17）
 
 第三轮审查后的收尾微调，未重写课程、未改稳定 ID、`introducedIn`、IndexedDB schema 或 `contentVersion`，未修改其他课程。

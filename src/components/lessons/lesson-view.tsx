@@ -14,6 +14,7 @@ import { resolveSection } from "../../lib/reading";
 import { ChapterNavigation } from "./chapter-navigation";
 import { DnsGoals, DnsWorkshop } from "./dns-workshop";
 import { LessonGoals } from "./lesson-goals";
+import { SchedulerWorkshop } from "./scheduler-workshop";
 import { LessonPractice } from "./lesson-practice";
 function Command({
   command,
@@ -167,6 +168,8 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
                     <AnnotatedText text={paragraph} />
                   </p>
                 ))}
+                {lesson.id === "operating-systems-basics" &&
+                  s.id === "osb-scheduling" && <SchedulerWorkshop />}
                 <button className="text-button" onClick={() => track(s.id)}>
                   {record.section === s.id ? "已保存章节书签" : "保存章节书签"}
                 </button>
@@ -193,7 +196,11 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
             </p>
           )}
           {lesson.labs
-            .filter((id) => !(lesson.id === "dns-tcp-web" && id === "dns"))
+            .filter(
+              (id) =>
+                !(lesson.id === "dns-tcp-web" && id === "dns") &&
+                !(lesson.id === "operating-systems-basics" && id === "os"),
+            )
             .map((id) => (
               <Lab key={id} id={id as LabId} />
             ))}
@@ -210,9 +217,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
               <Command key={c.command} {...c} />
             ))}
           </section>
-          {lesson.exercises && (
-            <LessonPractice exercises={lesson.exercises} />
-          )}
+          {lesson.exercises && <LessonPractice exercises={lesson.exercises} />}
           <Quiz key={lesson.id} lesson={lesson} />
           <section className="panel">
             <h2>学习笔记</h2>

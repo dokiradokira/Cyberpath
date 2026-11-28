@@ -162,6 +162,7 @@ test("learning mode, valid imports, confirmations, and visual previews", async (
   await word.click();
   await expect(word).toContainText("数据包");
   await page.goto("/progress");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   const backup = await page.evaluate(() =>
     localStorage.getItem("cyberpath.v1")!,
   );
@@ -173,7 +174,9 @@ test("learning mode, valid imports, confirmations, and visual previews", async (
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(parsed)),
   });
-  await expect(page.getByRole("status")).toContainText("已取消导入");
+  await expect(
+    page.getByRole("status").filter({ hasText: "已取消导入" }),
+  ).toContainText("已取消导入");
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator('input[type="file"]').setInputFiles({
     name: "backup.json",

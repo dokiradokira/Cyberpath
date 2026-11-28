@@ -77,6 +77,63 @@ git push origin feature/v2.2-learning-experience
 
 ## 交接记录
 
+### Agent Handoff — Lesson 05 第三轮送审修复
+
+- Previous Agent: Codex，按用户提供的 DSH 二审问题修复。
+- Current Development Phase: Lesson 05 第三轮送审前修复，等待独立复审。
+- Branch: `feature/lesson-05-learning-experience`。
+- HEAD: `e21830f`。
+- Working Tree Status: 本轮修复及此前样板均未暂存，保留 README 用户改动。
+- Latest Completed Task: 实际分母显示和按比例排名、合法五题摘要兼容、RR q=2 计算题、手机焦点和视口命中检查。
+- Changed Files: [本轮文件清单](LESSON_05_FINAL_REVIEW.md)，上轮未提交工作继续保留。
+- Tests Actually Run: TypeScript、ESLint、生产构建、全部单元、双引擎完整浏览器回归、LAN。
+- Test Results: TypeScript、ESLint、build 通过；单元 163/163、最终完整浏览器 136/136、LAN 2/2。首跑 135/136 的 WebKit 词汇水合时序已在保留断言的情况下修正，最终完整重跑通过。见 [实际结果和截图](LESSON_05_FINAL_REVIEW.md)。
+- CI Status: 无对应提交或 CI。
+- Uncommitted Changes: 本轮源码、测试和文档，之前样板和用户 README。
+- Unpushed Commits: 本轮无新提交。
+- Known Issues: 真机 VoiceOver、iOS 系统选择器和硬件键盘顺序未经验证。
+- Remaining Tasks: ChatGPT／DSH 教学复审与真机验收。
+- Next Recommended Action: 以同一档案复核不同题数成绩，再让初学者独立完成 q=2 练习，按报告跑 VoiceOver 清单。
+- Important Warnings: 无提交／推送／合并／部署授权，保留当前工作区和稳定 ID。
+
+### Agent Handoff — 2026-11-26 Asia/Shanghai（Lesson 05 独立审查修复）
+
+- Previous Agent: Codex 样板，DSH 第一轮审查意见由用户提供。
+- Current Development Phase: Lesson 05 调度与内存教学修正，等待二审。
+- Branch: `feature/lesson-05-learning-experience`。
+- HEAD: `e21830f`。
+- Working Tree Status: 样板、修复与原 README 修改均在工作区。
+- Latest Completed Task: 补齐 o6/o7、纠正页回收教学、完善调度目标、实验指标、移动布局与区间图。
+- Changed Files: 见 [审查修复记录](LESSON_05_REVIEW_FIX.md) 与 `git status --short`；README 属于用户。
+- Tests Actually Run: TypeScript、ESLint、生产构建、160 项单元、完整浏览器回归、Lesson 05 定向、LAN。
+- Test Results: 结果及截图详见 [审查修复记录](LESSON_05_REVIEW_FIX.md)。
+- CI Status: 此工作区尚无对应提交或 CI。
+- Uncommitted Changes: 实现、测试、审查报告、交接文档和原用户 README。
+- Unpushed Commits: 本轮未创建提交。
+- Known Issues: 概览历史最高分仍按答对题数；不同试卷长度用历史趋势百分比比较。真机与 VoiceOver 待复核。
+- Remaining Tasks: DSH 二审及用户验收。
+- Next Recommended Action: 独立复算后检查初学者能否解释 q=1 与 q=4 的指标差异，并核对软／硬缺页和内存回收表述。
+- Important Warnings: 保留原始工作区，未授权提交或发布；不更改 DSH 工作区。
+
+### Agent Handoff — 2026-11-18 Asia/Shanghai（Lesson 05 样板）
+
+- Previous Agent: Codex，Lesson 05/06 教学审计，DSH 后续独立审查。
+- Current Development Phase: Lesson 05 调度章样板，等待验收。
+- Branch: `feature/lesson-05-learning-experience`。
+- HEAD: `e21830f`。
+- Working Tree Status: 样板与原 README 修改均未提交，暂存区为空。
+- Latest Completed Task: 章内整合 FCFS 算例、SVG、共享 OsLab、结果解释和知识检查。
+- Changed Files: foundations.ts、lesson-view.tsx、scheduler-workshop.tsx、scheduler-timeline.tsx、os-lab.tsx、os-sim.ts、globals.css、os-sim.test.ts、foundations.spec.ts、scheduler-lesson.spec.ts、两份状态文档。README 为用户原修改。
+- Tests Actually Run: TypeScript、ESLint、单元、production build、Chromium/WebKit foundations 与 scheduler-lesson。
+- Test Results: 静态检查与构建通过，单元 153 项及浏览器定向 14 项通过；截图在 test-results。
+- CI Status: 样板在本地工作区，尚无对应提交或运行。
+- Uncommitted Changes: 上述实现、测试、文档及用户 README。
+- Unpushed Commits: 本轮未创建提交。
+- Known Issues: 待真实 iPhone 与独立教学验收；模型不模拟 I/O 阻塞、切换开销或多核。
+- Remaining Tasks: 用户与课程顾问评审样板。
+- Next Recommended Action: DSH 核对 FCFS/RR 算例、等待与响应指标、模拟边界及英语注释；真机看移动端操作。
+- Important Warnings: 保留 README、稳定 ID、Lesson 04/06 和存储结构；未获确认前停在样板。
+
 ### Agent Handoff — 2026-11-17 Asia/Shanghai（DeepSeek Harness，Lesson 04 Pages/sec 最终措辞）
 
 - Previous Agent: DeepSeek Harness（Pages I/O 与 Hard Faults 修正 `5aa869f`）。

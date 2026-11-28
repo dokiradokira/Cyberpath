@@ -92,13 +92,21 @@ export function parseProgress(text: string): Progress {
       (r.updated !== "" && !Number.isFinite(Date.parse(r.updated)))
     )
       throw new Error("课程记录不合法。");
+    // Lesson 05 originally had five questions under this same contentVersion.
+    // Accept that exact historical shape, never use it to infer a display denominator.
+    const legacyOsResult =
+      lesson.id === "operating-systems-basics" &&
+      typeof r.latest === "number" &&
+      r.latest + r.incorrect.length === 5 &&
+      r.incorrect.every((id) => /^o[1-5]$/.test(id));
     if (
       (r.latest === null) !== (r.best === null) ||
       (typeof r.latest === "number" &&
         typeof r.best === "number" &&
         r.best < r.latest) ||
       (typeof r.latest === "number" &&
-        r.incorrect.length !== lesson.quiz.length - r.latest) ||
+        r.incorrect.length !== lesson.quiz.length - r.latest &&
+        !legacyOsResult) ||
       (r.latest === null && r.incorrect.length !== 0)
     )
       throw new Error("测验成绩与错题记录不一致。");

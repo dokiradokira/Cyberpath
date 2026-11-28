@@ -25,6 +25,7 @@ export type Exercise =
       hints: string[];
       reference: string;
       pitfalls: string[];
+      requireAttempt?: boolean;
     };
 export type LessonBrief = {
   prerequisites: string[];

@@ -4,7 +4,11 @@ import { foundationsLessons } from "../src/content/lessons/foundations";
 import { labInfo } from "../src/lib/labs";
 import { wordEntries } from "../src/content/vocabulary";
 import { courseSummaries } from "../src/content/course-summaries";
-import { initialProgress, parseProgress, upgradeProgress } from "../src/lib/storage";
+import {
+  initialProgress,
+  parseProgress,
+  upgradeProgress,
+} from "../src/lib/storage";
 
 const expected = [
   { id: "how-computers-work", number: 4, lab: "cpu" },
@@ -26,8 +30,12 @@ it("adds exactly three available foundations lessons after the published course"
     expect(lesson.labs).toEqual([meta.lab]);
     expect(labInfo[meta.lab as keyof typeof labInfo]?.title).toBeTruthy();
     expect(lesson.sections.length).toBeGreaterThanOrEqual(7);
-    expect(lesson.quiz).toHaveLength(5);
-    expect(lesson.exercises).toHaveLength(lesson.id === "how-computers-work" ? 4 : 3);
+    expect(lesson.quiz).toHaveLength(
+      lesson.id === "operating-systems-basics" ? 7 : 5,
+    );
+    expect(lesson.exercises).toHaveLength(
+      lesson.id === "linux-command-line" ? 3 : 4,
+    );
     expect(lesson.vocabulary.length).toBeGreaterThanOrEqual(5);
     expect(lesson.commands.length).toBeGreaterThanOrEqual(3);
     // The new lessons must be reachable in display order, not appended at random.
@@ -61,13 +69,13 @@ it("writes teaching depth with goals, cases, exercises and targeted feedback", (
     expect(lesson.brief!.englishGoals.length).toBeGreaterThanOrEqual(3);
     expect(lesson.brief!.completion).toMatch(/[\u4e00-\u9fff]/);
     expect(lesson.exercises!.map((e) => e.level)).toEqual(
-      lesson.id === "how-computers-work"
+      lesson.id !== "linux-command-line"
         ? ["Understand", "Apply", "Reason", "Explain"]
         : ["Understand", "Apply", "Reason"],
     );
-    expect(
-      new Set(lesson.exercises!.map((e) => e.id ?? e.level)).size,
-    ).toBe(lesson.exercises!.length);
+    expect(new Set(lesson.exercises!.map((e) => e.id ?? e.level)).size).toBe(
+      lesson.exercises!.length,
+    );
     for (const exercise of lesson.exercises!) {
       if (exercise.level === "Explain") {
         expect(exercise.hints.length).toBeGreaterThanOrEqual(3);
@@ -112,7 +120,10 @@ it("preserves lesson aliases in the shared dictionary", () => {
 
 it("separates memory-bound execution from memory pressure, paging and thrashing", () => {
   const lesson = foundationsLessons[0];
-  const text = lesson.sections.map((s) => s.text).join("\n").toLowerCase();
+  const text = lesson.sections
+    .map((s) => s.text)
+    .join("\n")
+    .toLowerCase();
   for (const term of [
     "memory-bound",
     "memory pressure",
@@ -144,7 +155,9 @@ it("separates memory-bound execution from memory pressure, paging and thrashing"
   expect(perf).toContain("Page Faults/sec counts soft and hard faults");
   expect(perf).toContain("Pages Input/sec counts pages read from disk");
   expect(perf).toContain("Pages Output/sec counts modified pages written back");
-  expect(perf).toContain("Pages/sec is their sum, not a count of hard-fault reads");
+  expect(perf).toContain(
+    "Pages/sec is their sum, not a count of hard-fault reads",
+  );
   expect(perf).toContain("rather than the pagefile alone");
 });
 

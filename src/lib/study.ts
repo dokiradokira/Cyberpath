@@ -1,3 +1,4 @@
+import { quizPercent } from "./quiz-scores";
 import { availableLessons } from "../content/lessons";
 import type { AnswerSnapshot, Lesson, Progress, QuizAttempt } from "../types";
 import { gradeQuiz } from "./quiz";
@@ -30,6 +31,8 @@ export const topicSections: Record<string, string> = {
   o3: "osb-memory",
   o4: "osb-scheduling",
   o5: "osb-diagnosis",
+  o6: "osb-scheduling",
+  o7: "osb-scheduling",
   l1: "lin-shell",
   l2: "lin-paths",
   l3: "lin-permissions",
@@ -96,7 +99,7 @@ export function scoreTrend(p: Progress, lessonId = "all") {
     )
     .slice()
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-    .map((a) => ({ ...a, percent: Math.round((a.score / a.total) * 100) }));
+    .map((a) => ({ ...a, percent: quizPercent(a) }));
 }
 export function weakTopics(p: Progress, lessonId = "all") {
   const groups = new Map<

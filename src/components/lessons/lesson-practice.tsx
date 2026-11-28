@@ -75,7 +75,9 @@ function ExplainExercise({
         />
       </label>
       <p className="muted" lang="en">
-        Write the mechanism and the evidence you would use, not just a label.
+        {exercise.requireAttempt
+          ? "Write your timeline and calculations before comparing them with the reference."
+          : "Write the mechanism and the evidence you would use, not just a label."}
       </p>
 
       <h4 lang="en">Hints</h4>
@@ -90,17 +92,24 @@ function ExplainExercise({
       <button
         type="button"
         aria-expanded={revealed}
+        disabled={exercise.requireAttempt && !answer.trim() && !revealed}
         onClick={() => setRevealed((value) => !value)}
       >
-        {revealed ? "Hide reference explanation" : "Show reference explanation"}
+        {revealed
+          ? "Hide reference explanation"
+          : exercise.requireAttempt
+            ? "Submit calculation"
+            : "Show reference explanation"}
       </button>
 
       {revealed && (
         <div lang="en">
           <h4>Reference explanation</h4>
-          <p>
-            <AnnotatedText text={exercise.reference} />
-          </p>
+          {exercise.reference.split("\n\n").map((paragraph) => (
+            <p key={paragraph}>
+              <AnnotatedText text={paragraph} />
+            </p>
+          ))}
           <h4>Common pitfalls</h4>
           <ul>
             {exercise.pitfalls.map((pitfall) => (

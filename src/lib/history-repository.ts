@@ -1,5 +1,11 @@
+import { includeQuiz, type CourseQuizScores } from "./quiz-scores";
 import type { Progress, QuizAttempt } from "../types";
-import { initialProgress, parseProgress, STORAGE_KEY, upgradeProgress } from "./storage";
+import {
+  initialProgress,
+  parseProgress,
+  STORAGE_KEY,
+  upgradeProgress,
+} from "./storage";
 import { saveAttempt, wrongQuestions, parseStudy } from "./study";
 import {
   aggregateAttempt,
@@ -347,6 +353,29 @@ export class HistoryRepository {
     parseStudy({ version: 1, history: [a] });
     return this.write((p) => profileOnly(saveAttempt(p, a)), a);
   }
+  async quizScores() {
+    const source = this.db
+      .transaction("history", "readonly")
+      .objectStore("history")
+      .index("time");
+    const prefix = [this.head.generation, "quiz"];
+    const range = IDBKeyRange.bound(
+      [...prefix, "", ""],
+      [...prefix, "\uffff", "\uffff"],
+    );
+    return new Promise<Map<string, CourseQuizScores>>((resolve, reject) => {
+      const scores = new Map<string, CourseQuizScores>();
+      const request = source.openCursor(range, "prev");
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return resolve(scores);
+        includeQuiz(scores, (cursor.value as Row).attempt);
+        cursor.continue();
+      };
+    });
+  }
+
   async recent(limit = 20) {
     const [quiz, review] = await Promise.all([
       this.page("all", "quiz", 0, limit),
@@ -354,7 +383,8 @@ export class HistoryRepository {
     ]);
     return [...quiz, ...review]
       .sort(
-        (a, b) => Date.parse(b.at) - Date.parse(a.at) || b.id.localeCompare(a.id),
+        (a, b) =>
+          Date.parse(b.at) - Date.parse(a.at) || b.id.localeCompare(a.id),
       )
       .slice(0, limit);
   }

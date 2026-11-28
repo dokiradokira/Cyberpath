@@ -29,7 +29,9 @@ test("foundations lessons expose goals, tiered practice and a registered lab", a
     await expect(
       page.getByRole("heading", { name: lesson.title, level: 1 }),
     ).toBeVisible();
-    await expect(page.locator(".learning-brief .learning-block")).toHaveCount(3);
+    await expect(page.locator(".learning-brief .learning-block")).toHaveCount(
+      3,
+    );
     for (const level of [
       "Understand",
       "Apply",
@@ -93,7 +95,8 @@ test("scheduler lab switches policy and reports waiting time", async ({
 }) => {
   await page.goto("/labs#lab-os");
   const lab = page.locator("#lab-os");
-  await lab.getByRole("button", { name: "Round Robin 时间片" }).click();
+  await lab.getByRole("button", { name: "Round Robin 时间片轮转" }).click();
+  await lab.getByLabel("预测先完成的进程").selectOption("p3");
   await lab.getByRole("button", { name: "下一步" }).click();
   await lab.getByRole("button", { name: "运行到结束" }).click();
   await expect(lab.getByRole("status")).toContainText("First to finish");

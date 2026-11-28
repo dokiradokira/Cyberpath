@@ -6,8 +6,9 @@ it("provides six complete lessons and five metadata previews", () => {
   expect(lessons.filter((l) => !l.available)).toHaveLength(5);
   for (const l of availableLessons) {
     expect(l.sections.length).toBeGreaterThanOrEqual(6);
-    expect(l.quiz).toHaveLength(5);
-    expect(new Set(l.quiz.map((q) => q.id)).size).toBe(5);
+    const count = l.id === "operating-systems-basics" ? 7 : 5;
+    expect(l.quiz).toHaveLength(count);
+    expect(new Set(l.quiz.map((q) => q.id)).size).toBe(count);
     for (const q of l.quiz) {
       expect(q.answer).toBeGreaterThanOrEqual(0);
       expect(q.answer).toBeLessThan(q.options.length);
@@ -18,10 +19,13 @@ it("provides six complete lessons and five metadata previews", () => {
 it("scores every quiz and identifies mistakes", () => {
   for (const l of availableLessons) {
     const answers = Object.fromEntries(l.quiz.map((q) => [q.id, q.answer]));
-    expect(gradeQuiz(l.quiz, answers)).toEqual({ score: 5, incorrect: [] });
+    expect(gradeQuiz(l.quiz, answers)).toEqual({
+      score: l.quiz.length,
+      incorrect: [],
+    });
     answers[l.quiz[0].id] = (l.quiz[0].answer + 1) % 4;
     expect(gradeQuiz(l.quiz, answers)).toEqual({
-      score: 4,
+      score: l.quiz.length - 1,
       incorrect: [l.quiz[0].id],
     });
   }

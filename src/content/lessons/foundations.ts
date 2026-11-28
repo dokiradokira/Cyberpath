@@ -751,7 +751,7 @@ const operatingSystemsBasics: Lesson = {
     technicalGoals: [
       "Describe the kernel as the component that mediates access to hardware and enforces isolation.",
       "Trace a process through ready, running and waiting states and explain what a scheduler optimizes.",
-      "Explain how virtual memory gives each process its own address space and why swapping is slow.",
+      "Explain how virtual memory isolates address spaces and when a page fault requires disk I/O.",
       "Read a resource dashboard and separate CPU, memory, disk and network evidence.",
     ],
     englishGoals: [
@@ -771,7 +771,7 @@ const operatingSystemsBasics: Lesson = {
     {
       id: "osb-case-study",
       title: "Two programs, one frozen laptop",
-      text: "Ben starts a build, then opens a browser to watch a video. The build stops printing. The video stutters. Task Manager shows one process using a full core, another waiting, and the disk at 100%. He closes the browser and the build continues. He concludes that the browser was 'using too much internet'.\n\nThe better explanation is resource contention. The build and the browser both wanted the same disk, and one of them held a file lock the other needed. The operating system did not fail; it made a scheduling decision that favored interactive work for a moment, and the build waited.\n\nThis lesson explains the machinery behind that decision: who gets the CPU, who owns memory, and who may open a file. Once you can name the resource, you can predict the symptom.",
+      text: "Ben starts a build and joins a video call. The build stops printing for several seconds and the video stutters. He sees one busy core and high disk active time. Closing the browser is followed by an improvement. That is an association: closing the browser changed several things at once.\n\nTest CPU saturation first: are the relevant cores busy while runnable tasks wait for CPU time? Compare per-core utilization and runnable demand over the same interval. Then test disk contention: do the build and browser issue overlapping requests to the same device while its queue and latency rise? A high disk counter alone cannot tell you which programs made the requests.\n\nI/O waiting means a task is blocked until a device operation completes; it can happen even without competition for the device. Lock contention means a task waits for another task to release a shared resource. To support that hypothesis, look for a blocked thread and identify the lock and its holder. The symptoms alone establish neither mechanism. Measure first, diagnose second.",
     },
     {
       id: "osb-kernel",
@@ -786,12 +786,12 @@ const operatingSystemsBasics: Lesson = {
     {
       id: "osb-scheduling",
       title: "The scheduler decides who runs",
-      text: "On a machine with more runnable processes than cores, the scheduler picks which process runs next. A time slice is the interval a process may run before the scheduler reconsiders. Preemption means the kernel can stop a running process without its cooperation, which keeps one heavy job from freezing the interface.\n\nSchedulers balance competing goals. Throughput favors finishing many jobs. Latency favors responding quickly to input. Fairness prevents starvation. A priority can express that a video call matters more than a background indexer. There is no single best policy, only a policy that fits a workload.\n\nSwitching between processes costs time: registers must be saved, memory mappings may change and caches may go cold. This is a context switch. Rapid switching improves responsiveness but reduces useful work, so the scheduler tries to switch often enough without switching constantly.",
+      text: "A build is already running when a video call needs CPU time. On one core, only one task runs at a time. To schedule a process is to choose when it gets CPU time. A CPU burst is a stretch of computation between waits or completion. The ready queue holds tasks that could run now but are waiting for the core; a task blocked on I/O is not ready.\n\nFirst Come, First Served (FCFS) is non-preemptive scheduling: take the oldest ready task and let it finish its CPU burst in this model. Round Robin (RR) uses preemptive scheduling. At the end of a time quantum, if a task is unfinished, the scheduler must preempt a process that has not finished and put it at the back of the ready queue. The next ready task gets a turn. In our model, arrivals at that boundary enter before the interrupted task rejoins.",
     },
     {
       id: "osb-memory",
       title: "Virtual memory and the illusion of space",
-      text: "Each process sees its own virtual address space, as if it owned all of memory. The kernel and the memory management unit translate virtual addresses to physical frames using page tables. Pages are fixed-size blocks, commonly 4 KB. Isolation comes from this translation: a process cannot name another process's physical memory without permission.\n\nWhen a page is not resident, the processor raises a page fault and the kernel loads it from disk. If RAM is full, the kernel may evict a page to a swap file first. A page fault is normal; a storm of page faults is the thrashing that makes a machine crawl.\n\nVirtual memory also explains limits. A 32-bit process can address at most 4 GB, no matter how much RAM is installed. When the kernel cannot satisfy an allocation, it may terminate a process to protect the system, which users experience as an application disappearing without a normal error dialog.",
+      text: "Each process sees a virtual address space. The memory management unit uses mappings maintained by the operating system to translate virtual pages to physical frames, subject to access permissions. Pages have fixed sizes for a given mapping, commonly 4 KiB. Separate mappings let two processes use the same virtual address without necessarily sharing the physical frame.\n\nA page fault does not necessarily mean a disk read. In the Windows terms introduced in Lesson 04, a soft fault can be resolved without disk I/O, for example from a standby list page or a shared page already in RAM. A hard fault needs a read from backing store. That store may be a pagefile, an EXE or DLL image, or a memory-mapped file. Protection faults can also signal an invalid access rather than a page to load.\n\nMemory pressure arises when demand makes usable physical memory scarce. Reclaim can start before RAM is exhausted. Clean file-backed pages can be discarded and read from their original file later. Anonymous pages without a reusable copy, or dirty pages whose changes must be kept, may need a write to swap or to the appropriate backing file. Repeated eviction and reload can cause thrashing; neither a single fault nor high RAM use proves it.\n\nA byte-addressed 32-bit address space has a theoretical span of 4 GiB; the usable application range can be smaller. If memory requests cannot be satisfied, an allocation may fail, or the operating system may terminate a process according to its memory policy.",
     },
     {
       id: "osb-filesystem",
@@ -835,6 +835,7 @@ const operatingSystemsBasics: Lesson = {
     },
     {
       word: "context switch",
+      aliases: ["context switches"],
       zh: "上下文切换",
       definition:
         "Saving one task's execution state and restoring another's so a core can change tasks.",
@@ -861,6 +862,114 @@ const operatingSystemsBasics: Lesson = {
       definition:
         "A per-process structure that maps virtual page numbers to physical frames.",
       example: "A page fault makes the kernel consult the page table.",
+    },
+    {
+      word: "schedule a process",
+      zh: "调度进程",
+      definition: "Choose when a ready process gets CPU time.",
+      example: "The kernel must schedule a process before it can run.",
+    },
+    {
+      word: "preempt a process",
+      zh: "抢占进程",
+      definition:
+        "Interrupt a running process without waiting for it to yield.",
+      example:
+        "The timer lets the kernel preempt a process when its turn expires.",
+    },
+    {
+      word: "waiting time",
+      zh: "等待时间",
+      definition: "Time spent ready to run but not executing.",
+      example: "A process can accumulate waiting time in several turns.",
+    },
+    {
+      word: "turnaround time",
+      zh: "周转时间",
+      definition: "Elapsed time between arrival and completion.",
+      example:
+        "A task arriving at 1 and completing at 8 has turnaround time 7.",
+    },
+    {
+      word: "response time",
+      zh: "响应时间",
+      definition:
+        "In this scheduling model, time from arrival until the first CPU turn.",
+      example:
+        "A short first turn reduces response time without guaranteeing early completion.",
+    },
+    {
+      word: "time quantum",
+      zh: "时间片",
+      definition: "The maximum length of one Round Robin turn.",
+      example:
+        "With a time quantum of 2, an unfinished task returns to the ready queue after two units.",
+    },
+    {
+      word: "cpu burst",
+      zh: "CPU 执行阶段",
+      definition:
+        "A stretch of CPU work before blocking or finishing; preemption may divide it into turns.",
+      example: "Build needs a CPU burst of five time units.",
+      aliases: ["cpu bursts"],
+    },
+    {
+      word: "ready queue",
+      zh: "就绪队列",
+      definition:
+        "Tasks that can run and are waiting to be selected for the CPU.",
+      example: "P2 joins the ready queue at time 1.",
+      aliases: ["ready queues"],
+    },
+    {
+      word: "first come, first served",
+      zh: "先来先服务",
+      definition:
+        "A policy that dispatches ready tasks in arrival order and does not preempt their CPU bursts.",
+      example: "First Come, First Served lets Build finish its burst before the video call begins.",
+      aliases: ["fcfs"],
+    },
+    {
+      word: "round robin",
+      zh: "时间片轮转",
+      definition:
+        "A policy that gives ready tasks turns of at most one quantum and rotates unfinished tasks to the back.",
+      example: "Round Robin lets the video call run before Build completes.",
+      aliases: ["rr"],
+    },
+    {
+      word: "preemptive scheduling",
+      zh: "抢占式调度",
+      definition:
+        "Scheduling that can interrupt a running task before its CPU burst ends.",
+      example:
+        "Preemptive scheduling lets another ready task run when the quantum expires.",
+      aliases: [],
+    },
+    {
+      word: "non-preemptive scheduling",
+      zh: "非抢占式调度",
+      definition:
+        "Scheduling that leaves a running task on the CPU until it blocks, yields or completes its burst.",
+      example: "FCFS uses non-preemptive scheduling in the lab.",
+      aliases: [],
+    },
+    {
+      word: "fairness",
+      zh: "公平性",
+      definition:
+        "How consistently ready tasks receive service under a policy.",
+      example:
+        "Fairness matters when a long build competes with repeated short jobs.",
+      aliases: [],
+    },
+    {
+      word: "priority",
+      zh: "优先级",
+      definition: "A ranking used to influence which ready task runs next.",
+      example:
+        "A system may give audio processing higher priority than background indexing.",
+      aliases: ["priorities"],
     },
   ],
   labs: ["os"],
@@ -946,7 +1055,47 @@ const operatingSystemsBasics: Lesson = {
       ],
       answer: 3,
       explanation:
-        "Busy time measures queue occupancy. Small random I/O can saturate a device while transferring little data.",
+        "Disk active time is the fraction of the interval the device was busy. Small random I/O can saturate a device while transferring little data.",
+    },
+    {
+      id: "o6",
+      prompt:
+        "Three jobs arrive with (arrival time, CPU burst): P1 (0, 5), P2 (1, 3), P3 (2, 1). Under FCFS, what is the CPU order and P2's waiting time?",
+      options: [
+        "P1 → P2 → P3; P2 waits 4",
+        "P1 → P2 → P3; P2 waits 7",
+        "P1 → P3 → P2; P2 waits 5",
+        "P1 → P2 → P1 → P3 → …; P2 waits 0",
+      ],
+      answer: 0,
+      explanation:
+        "FCFS serves ready jobs in arrival order without interrupting a burst.",
+      feedback: [
+        "P1 runs from 0 to 5. P2 arrives at 1 and first runs at 5, so it waits 5 − 1 = 4.",
+        "Seven is P2’s turnaround (8 − 1). Subtract its three CPU units to get four units of waiting.",
+        "P3 is shorter, but it arrived after P2. FCFS selects by arrival order, not burst length.",
+        "That early alternation is characteristic of RR with a one-unit quantum. FCFS lets P1 finish its burst.",
+      ],
+    },
+    {
+      id: "o7",
+      prompt:
+        "Use the same jobs P1 (0, 5), P2 (1, 3), P3 (2, 1). In RR, boundary arrivals join before the interrupted job goes to the back. What changes for P2 when the quantum drops from 4 to 1?",
+      options: [
+        "Response falls from 3 to 0, and both completion and waiting fall by 3",
+        "Response stays at 1, completion stays at 7, and waiting stays at 3",
+        "Response falls from 3 to 0, but completion stays at 7 and waiting at 3",
+        "Response falls from 3 to 0 because P2 moves to the front every time it is preempted",
+      ],
+      answer: 2,
+      explanation:
+        "A shorter quantum can improve first response without improving all metrics.",
+      feedback: [
+        "P2 gets its first turn sooner but returns to the queue twice. Its final CPU unit still ends at 7.",
+        "At q=1, P2 arrives at 1 and starts at 1, so response is 1 − 1 = 0. At q=4 it first starts at 4.",
+        "At q=4 P2 runs 4–7. At q=1 it runs 1–2, 4–5 and 6–7. Both finish at 7, so waiting is 7 − 1 − 3 = 3.",
+        "New arrivals at a boundary enter before the interrupted task. A preempted task goes to the back, not the front.",
+      ],
     },
   ],
   exercises: [
@@ -1003,6 +1152,7 @@ const operatingSystemsBasics: Lesson = {
         "A read-only disk produces errors, not a gradual slowdown that a reboot reverses.",
       ],
     },
+    {"id": "rr-q2-calculation", "level": "Explain", "requireAttempt": true, "prompt": "Round Robin calculation (q = 2). P1 arrives at 0 and needs 5 CPU units; P2 arrives at 1 and needs 3; P3 arrives at 2 and needs 1. Admit arrivals at each boundary before requeuing the interrupted task. Write the full timeline with start and end times. Calculate completion, waiting, turnaround and response for each process before submitting.", "hints": ["At t=2, decide where P3 joins relative to the interrupted P1.", "Keep a running list of each task’s remaining CPU burst. A task can finish before its time quantum expires.", "Track the first and last run separately. Subtract arrival from completion for turnaround, then subtract CPU burst for waiting."], "reference": "Timeline: P1 [0–2], P2 [2–4], P3 [4–5], P1 [5–7], P2 [7–8], P1 [8–9]. At t=2 the ready queue is P2, P3, P1. At t=4 P2 rejoins behind P3 and P1. P3 finishes after one unit, P1 uses two more, P2 finishes its final unit, and P1 completes at 9.\n\nP1: completion 9; turnaround 9 − 0 = 9; waiting 9 − 5 = 4; response 0 − 0 = 0.\n\nP2: completion 8; turnaround 8 − 1 = 7; waiting 7 − 3 = 4; response 2 − 1 = 1.\n\nP3: completion 5; turnaround 5 − 2 = 3; waiting 3 − 1 = 2; response 4 − 2 = 2.\n\nResponse ends at the first run, waiting adds every ready interval, and turnaround spans the whole lifetime after arrival. With no I/O blocking here, turnaround equals waiting plus CPU burst.", "pitfalls": ["Do not requeue P1 before P3 arrives at t=2; the boundary rule admits P3 first.", "Do not make P3 occupy two units. Its CPU burst ends after one.", "Do not use the first start time as the response, or count only the first wait for a task with several turns."]},
   ],
   practice: {
     label: "WINDOWS / 实践指导",

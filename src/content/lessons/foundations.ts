@@ -1206,7 +1206,7 @@ const linuxCommandLine: Lesson = {
     {
       id: "lin-shell",
       title: "Terminal, shell and the prompt",
-      text: "A terminal emulator presents text and passes your keystrokes to a program such as Bash or Zsh. The shell is the program that interprets the command line. The operating system manages processes, files, and devices. When a child program writes output to the terminal, the terminal emulator displays it; it did not run the command itself.\n\nIn ls -l /var/log, ls names the command, -l is an option that requests the long listing format, and /var/log is the argument it acts on. A prompt such as student@server:~$ can show user, host and location. The shell can customize every character, so $ and # are conventions, not proof of identity or authority.\n\nThe shell parses the input to find words and operators, then applies expansions such as tilde expansion and pathname matching where appropriate. Quotes protect boundaries so that a name containing a space can remain a single argument. For an ordinary external command name without a slash, the shell can search PATH, an ordered list of directories, after considering its own functions and built-ins. A command containing a slash gives a path directly. Search order matters when names repeat.\n\nA built-in command runs as part of the shell. cd changes the current working directory of that process. An external program usually runs in a separate process that inherits the starting directory. It can change its own directory, but the parent shell keeps its old one. That is why running cd inside a child shell does not move your original prompt.",
+      text: "A terminal emulator presents text and passes your keystrokes to a program such as Bash or Zsh. The shell is the program that interprets the command line. The operating system manages processes, files, and devices. When a child program writes output to the terminal, the terminal emulator displays it; it did not run the command itself.\n\nIn ls -l /var/log, ls names the command, -l is an option that requests the long listing format, and /var/log is the argument it acts on. A prompt such as student@server:~$ can show user, host and location. The shell can customize every character, so $ and # are conventions, not proof of identity or authority.\n\nThe shell parses the input to find words and operators, then applies expansions such as tilde expansion and pathname matching where appropriate. Quotes protect boundaries so that a name containing a space can remain a single argument. For an ordinary external command name without a slash, the shell can search PATH, an ordered list of directories, after considering its own functions and built-ins. A command containing a slash gives a path directly. Search order matters when names repeat.\n\nA built-in command runs as part of the shell. cd changes the current working directory of that process. An external program usually runs in a separate process that inherits the starting directory. It can change its own directory, but the parent shell keeps its old one. That is why running cd inside a child shell does not move your original prompt.\n\nA shell variable stores text under a name. NAME=\"Cyber Path\" defines one; $NAME asks the shell to substitute its value. HOME is normally an environment variable inherited by child processes, while an ordinary shell variable stays inside the current shell unless exported. An undefined shell variable and a shell variable set to an empty string both usually expand to nothing, although a quoted empty value still produces one empty argument.\n\nQuotes decide which substitutions happen. Single quotes keep their contents literal, double quotes allow variable expansion but keep the result as one word, and no quotes at all expose the result to word splitting and pathname expansion. The shell removes the quote characters before the program receives its arguments, so the program never sees them; this final step is called quote removal.",
     },
     {
       id: "lin-paths",
@@ -1221,7 +1221,7 @@ const linuxCommandLine: Lesson = {
     {
       id: "lin-permissions",
       title: "Permissions are a safety system",
-      text: "A regular file has an owner and a group. The basic mode bits distinguish the owner, a matching group, and others. For a regular file, read permits reading contents, write permits modifying them, and execute is needed to run it directly as a program, subject to other checks. A permission check does not combine the owner, group and others columns into one grant.\n\nFor a directory, read usually lets you list names, and execute means search: it lets you traverse the directory or access an entry whose name you know. Writing directory entries generally needs both write and search. A readable file can still produce Permission denied if an ancestor lacks search access. Changing a file’s own write bit is not a reliable way to prevent removal of its name from a writable directory.\n\nNumeric mode assigns read=4, write=2, execute=1, then sums each subject’s bits. Mode 600 gives only the owner read and write; 640 also lets the group read. Mode 755 gives the owner all three and others read/search for a directory; choose it only when that access is intended. Mode 777 grants all three to every class, a poor default. On real Linux, symbolic mode such as chmod g-w notes/today.txt removes one permission without replacing all the other bits.\n\nOwnership affects which rules apply and who can change mode; ACLs can add named users and groups, and policies such as SELinux may further restrict access. In the shared practice terminal, predict how 600 will appear, run chmod 600 notes/today.txt, then verify with ls -l notes. The simulator changes and displays mode metadata only. It neither models account ownership nor enforces real authorization.",
+      text: "A regular file has an owner and a group. The basic mode bits distinguish the owner, a matching group, and others. For a regular file, read permits reading contents, write permits modifying them, and execute is needed to run it directly as a program, subject to other checks. A permission check does not combine the owner, group and others columns into one grant.\n\nFor a directory, read usually lets you list names, and execute means search: it lets you traverse the directory or access an entry whose name you know. Writing directory entries generally needs both write and search. A readable file can still produce Permission denied if an ancestor lacks search access. Changing a file’s own write bit is not a reliable way to prevent removal of its name from a writable directory.\n\nNumeric mode assigns read=4, write=2, execute=1, then sums each subject’s bits. Mode 600 gives only the owner read and write; 640 also lets the group read. Mode 755 is rwxr-xr-x: the owner can read, write and execute; the group and others can read and execute. On a regular file, that execute bit means “run this file as a program.” On a directory, the same execute bit means “search this directory”: traverse it or reach a known entry. Mode 755 therefore makes a directory readable and traversable by everyone; apply it to a file only when other users should be able to execute that file. Compare chmod 755 script.sh with chmod 755 shared/: identical bits, different meaning for the x position. Mode 777 grants all three bits to every class, a poor default. To derive a mode, write the desired owner/group/other triples in rwx order, then add 4+2+1 within each triple. On real Linux, symbolic mode such as chmod g-w notes/today.txt removes one permission without replacing all the other bits.\n\nOwnership affects which rules apply and who can change mode; ACLs can add named users and groups, and policies such as SELinux may further restrict access. In the shared practice terminal, predict how 600 will appear, run chmod 600 notes/today.txt, then verify with ls -l notes. The simulator changes and displays mode metadata only. It neither models account ownership nor enforces real authorization.",
     },
     {
       id: "lin-pipes",
@@ -1464,6 +1464,95 @@ const linuxCommandLine: Lesson = {
       aliases: ["expands", "expansion"],
     },
     {
+      word: "shell variable",
+      zh: "Shell 变量",
+      definition:
+        "A named value stored in the current shell process and read with a dollar sign.",
+      example: 'A shell variable such as NAME="Cyber Path" exists only in that shell until exported.',
+      aliases: ["shell variables"],
+    },
+    {
+      word: "environment variable",
+      zh: "环境变量",
+      definition:
+        "A name-value pair exported from a process so child programs inherit it.",
+      example:
+        "HOME is an environment variable that usually names the current user's home directory.",
+      aliases: ["environment variables"],
+    },
+    {
+      word: "variable expansion",
+      zh: "变量展开",
+      definition:
+        "Replacing a parameter such as $NAME with its value before the command runs.",
+      example:
+        "Variable expansion turns echo \"$NAME\" into echo followed by the stored value.",
+      aliases: ["parameter expansion"],
+    },
+    {
+      word: "word splitting",
+      zh: "单词拆分",
+      definition:
+        "Splitting unquoted expansion results on whitespace into separate command arguments.",
+      example:
+        "Word splitting turns an unquoted name containing a space into two arguments.",
+      aliases: [],
+    },
+    {
+      word: "pathname expansion",
+      zh: "路径名展开",
+      definition:
+        "Matching an unquoted pattern against existing pathnames and replacing it with the matches.",
+      example:
+        "Pathname expansion replaces *.txt with the matching files in the current directory.",
+      aliases: ["filename expansion"],
+    },
+    {
+      word: "glob",
+      zh: "通配符模式",
+      definition:
+        "A shell pattern using *, ?, or bracket expressions to match pathnames.",
+      example:
+        "The glob report[1-3].txt matches report1.txt, report2.txt and report3.txt.",
+      aliases: ["globs", "glob pattern"],
+    },
+    {
+      word: "single quotes",
+      zh: "单引号",
+      definition:
+        "Quotes that preserve every character literally, including dollar signs and backslashes.",
+      example:
+        "Single quotes keep $HOME literal, so echo '$HOME' prints the dollar sign.",
+      aliases: ["single quote"],
+    },
+    {
+      word: "double quotes",
+      zh: "双引号",
+      definition:
+        "Quotes that allow variable expansion while preserving the result as one argument.",
+      example:
+        "Double quotes let echo \"$HOME\" print the expanded home path as one argument.",
+      aliases: ["double quote"],
+    },
+    {
+      word: "quote removal",
+      zh: "引号移除",
+      definition:
+        "The final shell step that deletes quote characters before passing arguments to a program.",
+      example:
+        "Quote removal means the program receives the text without the surrounding quote characters.",
+      aliases: [],
+    },
+    {
+      word: "argument",
+      zh: "参数",
+      definition:
+        "A word passed to a command after the shell finishes expansion and splitting.",
+      example:
+        "Each argument reaches the program as one element of its argument vector.",
+      aliases: ["arguments"],
+    },
+    {
       word: "change directory",
       zh: "切换工作目录",
       definition: "Set a process working directory to a different path.",
@@ -1540,7 +1629,7 @@ const linuxCommandLine: Lesson = {
       ],
       answer: 1,
       explanation:
-        "The shell interprets the line, expands paths and variables, then requests execution through the operating system.",
+        "The shell interprets the line, expands paths and shell variables, then requests execution through the operating system.",
     },
     {
       id: "l2",

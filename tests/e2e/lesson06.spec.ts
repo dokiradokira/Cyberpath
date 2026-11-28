@@ -16,9 +16,20 @@ test("eight illustrated chapters share one terminal and preserve its path and mo
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   for (const { id } of lesson.sections) {
     const chapter = page.locator(`#${id}`);
-    await expect(chapter.getByRole("img")).toHaveCount(1);
-    await expect(chapter.locator("figcaption")).not.toBeEmpty();
+    await expect(chapter.getByRole("img")).toHaveCount(
+      id === "lin-shell" ? 2 : 1,
+    );
+    await expect(chapter.locator("figcaption").first()).not.toBeEmpty();
+    await expect(chapter.locator("figcaption").last()).not.toBeEmpty();
   }
+  await expect(page.locator("#lin-shell")).toContainText("$HOME");
+  await expect(page.locator("#lin-shell")).toContainText("file?.txt");
+  await expect(page.locator("#lin-shell")).toContainText("report[1-3].txt");
+  await expect(page.locator("#lin-shell")).toContainText("Quote removal");
+  const prediction = page.locator("#lin-shell .shell-prediction");
+  await prediction.locator("summary").click();
+  await expect(prediction).toContainText("file1.txt and file2.txt");
+  await expect(prediction).toContainText("<$HOME>");
   await expect(page.locator("#lab-terminal")).toHaveCount(1);
   const lab = page.locator("#lin-paths #lab-terminal");
   const input = lab.getByRole("textbox", { name: "输入命令" });
@@ -54,6 +65,10 @@ test("eight illustrated chapters share one terminal and preserve its path and mo
   await command("chmod 600 notes/today.txt");
   await command("ls -l notes");
   await expect(output).toContainText("-rw-------");
+  await command("touch script.sh");
+  await command("chmod 755 script.sh");
+  await command("ls -l script.sh");
+  await expect(output).toContainText("-rwxr-xr-x");
   await expect(page.locator("#lin-pipes")).toContainText(
     "pipefail are not simulated",
   );
@@ -86,7 +101,7 @@ test("eight illustrated chapters share one terminal and preserve its path and mo
     await page.screenshot({ path: info.outputPath(`linux-${viewport}.png`) });
   }
   await page.setViewportSize({ width, height: 900 });
-  await page.locator("#lin-shell .linux-figure").screenshot({
+  await page.locator("#lin-shell .linux-figure").first().screenshot({
     path: info.outputPath("shell-flow.png"),
   });
   await page

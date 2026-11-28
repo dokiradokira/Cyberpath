@@ -47,6 +47,15 @@ it("completes the four missions with mkdir, echo, cat and chmod", () => {
   expect(listed.output.join("\n")).toContain("-rw-------");
 });
 
+it("shows the mode when ls -l targets a regular file", () => {
+  let state = run(createTerminal(), "touch script.sh");
+  state = run(state, "chmod 755 script.sh");
+  state = run(state, "ls -l script.sh");
+  expect(last(state)).toBe("-rwxr-xr-x  script.sh");
+  state = run(state, "ls -l ~/readme.txt");
+  expect(last(state)).toBe("-rw-r--r--  ~/readme.txt");
+});
+
 it("explains missing paths, directories and invalid modes", () => {
   let state = run(createTerminal(), "cd /nope");
   expect(last(state)).toContain("No such file or directory");

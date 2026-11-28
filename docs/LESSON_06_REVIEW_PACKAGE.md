@@ -1,5 +1,7 @@
 # Lesson 06 · Linux and the Command Line 审查包
 
+> 2026-11-28 DSH targeted upgrade: see [LESSON_06_TARGETED_UPGRADE.md](LESSON_06_TARGETED_UPGRADE.md). 本文以下内容记录升级前的 Codex 送审包；升级后新增 Shell Expansion 模块与第 9 幅流程图、10 个共享词条，完整 Playwright 已重跑 140/140。
+
 基线 `a267b67` 为 Lesson 05 的 master 合并提交，[master CI](https://github.com/dokiradokira/Cyberpath/actions/runs/46130130429) 已通过。Lesson 06 改动在独立功能分支开发。
 
 完整英文正文、中文词条、练习选项和反馈见 [课程源码](../src/content/lessons/foundations.ts) 中的 `linuxCommandLine`。八幅原创 SVG 的节点、连线、图注和文字等价说明见 [LinuxWorkshop](../src/components/lessons/linux-workshop.tsx)，对应章节内可直接查看成图。

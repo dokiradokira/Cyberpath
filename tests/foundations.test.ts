@@ -1,4 +1,4 @@
-﻿import { expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { availableLessons, lessons } from "../src/content/lessons";
 import { foundationsLessons } from "../src/content/lessons/foundations";
 import { labInfo } from "../src/lib/labs";
@@ -222,6 +222,42 @@ it("keeps write-back, pipeline and stored-program caveats explicit", () => {
     expect(explain.hints.length).toBeGreaterThanOrEqual(3);
     expect(explain.pitfalls.join(" ").toLowerCase()).toContain("swapping");
   }
+});
+
+it("teaches shell expansion before asking learners to explain the shell", () => {
+  const lesson = foundationsLessons[2];
+  const shell = lesson.sections
+    .find((s) => s.id === "lin-shell")!
+    .text.toLowerCase();
+  for (const phrase of [
+    "shell variable",
+    "environment variable",
+    "$name",
+    "single quotes",
+    "double quotes",
+    "word splitting",
+    "pathname expansion",
+    "quote removal",
+  ])
+    expect(shell).toContain(phrase);
+  const words = new Set(lesson.vocabulary.map((v) => v.word));
+  for (const required of [
+    "shell variable",
+    "environment variable",
+    "variable expansion",
+    "word splitting",
+    "pathname expansion",
+    "glob",
+    "single quotes",
+    "double quotes",
+    "quote removal",
+    "argument",
+  ])
+    expect(words.has(required)).toBe(true);
+  const permissions = lesson.sections.find((s) => s.id === "lin-permissions")!.text;
+  expect(permissions).toContain("rwxr-xr-x");
+  expect(permissions).toContain("execute bit means");
+  expect(permissions).toContain("search this directory");
 });
 
 it("aligns loader, page fault and Windows counters with demand paging", () => {

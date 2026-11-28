@@ -3054,3 +3054,117 @@ button,
 #lab-terminal .device-buttons > span {
   flex-basis: 100%;
 }
+.shell-expansion {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  margin-block: 1rem;
+}
+.shell-expansion h3 {
+  margin: 0.4rem 0 0;
+  font-size: 1.15rem;
+}
+.shell-expansion h4 {
+  margin: 0.65rem 0 0;
+  font-size: 0.98rem;
+}
+.shell-expansion p {
+  max-width: 72ch;
+}
+.shell-code {
+  margin: 0;
+  padding: 0.8rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #071411;
+  color: #d8fff5;
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+.shell-code code {
+  white-space: pre;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.shell-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.shell-table,
+.permission-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.shell-table caption,
+.permission-table caption {
+  caption-side: top;
+  padding-bottom: 0.4rem;
+  color: var(--muted);
+  text-align: start;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.shell-table :is(th, td),
+.permission-table :is(th, td) {
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  text-align: start;
+}
+.shell-table th,
+.permission-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.shell-table code {
+  white-space: nowrap;
+}
+.permission-table {
+  min-width: 19rem;
+}
+.permission-table td {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.shell-prediction {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem;
+  background: var(--surface);
+}
+.shell-prediction summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--primary);
+  font-weight: 600;
+}
+.shell-prediction p {
+  margin: 0.4rem 0;
+}
+.shell-caption {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.shell-expansion-figure svg {
+  max-width: 26rem;
+}
+@media (max-width: 600px) {
+  .linux-figure {
+    padding: 0.5rem;
+  }
+  .linux-figure text {
+    font-size: 13px;
+  }
+  .linux-figure .linux-figure-hint {
+    font-size: 10.5px;
+  }
+  .shell-code {
+    font-size: 0.74rem;
+  }
+  .shell-table,
+  .permission-table {
+    font-size: 0.75rem;
+  }
+}

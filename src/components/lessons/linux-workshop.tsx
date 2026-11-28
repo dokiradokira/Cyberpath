@@ -1,4 +1,5 @@
 import { Lab } from "../labs/labs";
+import { ShellExpansion } from "./shell-expansion";
 
 type Node = [id: string, x: number, y: number, label: string, hint: string];
 type Diagram = {
@@ -217,12 +218,54 @@ function PermissionMatrix() {
   );
 }
 
+function PermissionTable() {
+  const rows = [
+    ["600", "rw-", "---", "---"],
+    ["640", "rw-", "r--", "---"],
+    ["755", "rwx", "r-x", "r-x"],
+    ["777", "rwx", "rwx", "rwx"],
+  ];
+  return (
+    <div className="shell-table-wrap">
+      <table className="permission-table">
+        <caption>
+          数字模式速查：把每一组 rwx 按 4/2/1 相加。755 在文件上是“可执行”，在目录上是“可搜索”。
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Mode</th>
+            <th scope="col">Owner</th>
+            <th scope="col">Group</th>
+            <th scope="col">Others</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([mode, owner, group, others]) => (
+            <tr key={mode}>
+              <th scope="row">{mode}</th>
+              <td>{owner}</td>
+              <td>{group}</td>
+              <td>{others}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function LinuxWorkshop({ section }: { section: string }) {
   const diagram = diagrams[section];
   return (
     <div className="linux-workshop">
       {diagram && <LinuxDiagram diagram={diagram} />}
-      {section === "lin-permissions" && <PermissionMatrix />}
+      {section === "lin-shell" && <ShellExpansion />}
+      {section === "lin-permissions" && (
+        <>
+          <PermissionMatrix />
+          <PermissionTable />
+        </>
+      )}
       {section === "lin-paths" && (
         <>
           <p>

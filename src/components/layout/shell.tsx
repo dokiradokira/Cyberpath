@@ -43,7 +43,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, [path]);
   return (
     <div className="app-shell" data-theme={data.theme}>
-      <a className="skip" href="#main">
+      <a
+        className="skip"
+        href="#main"
+        onClick={() => main.current?.focus({ preventScroll: true })}
+      >
         跳到正文
       </a>
       <aside className="sidebar">

@@ -9,7 +9,10 @@ import { decodeBackup, MAX_BACKUP_BYTES } from "../lib/history-backup";
 import { useLearning } from "./learning-provider";
 import { Vocabulary } from "./lessons/vocabulary";
 import { StudyDashboard } from "./study-dashboard";
+import { useQuizScores } from "../hooks/use-quiz-scores";
+import { formatQuizScore, matchingLatest } from "../lib/quiz-scores";
 export function ProgressView() {
+  const scores = useQuizScores();
   const { data, update, raw, replace, exportAll } = useLearning(),
     [message, setMessage] = useState(""),
     [importing, setImporting] = useState(false),
@@ -40,7 +43,7 @@ export function ProgressView() {
         <p className="muted">
           {availableLessons.filter((l) => data.lessons[l.id].completed).length}{" "}
           / {availableLessons.length}{" "}
-          节开放课程已完成，测验分数按各课题目数记录。
+          节开放课程已完成。最高成绩按有完整记录的测验正确率比较。
         </p>
         <div className="table-scroll">
           <table>
@@ -67,8 +70,22 @@ export function ProgressView() {
                         ? "学习中"
                         : "未开始"}
                   </td>
-                  <td>{data.lessons[l.id].latest ?? "—"}</td>
-                  <td>{data.lessons[l.id].best ?? "—"}</td>
+                  <td>
+                    {formatQuizScore(
+                      matchingLatest(
+                        scores?.get(l.id)?.latest,
+                        data.lessons[l.id].latest,
+                        data.lessons[l.id].lastQuizAt,
+                      ),
+                      data.lessons[l.id].latest,
+                    )}
+                  </td>
+                  <td>
+                    {formatQuizScore(
+                      scores?.get(l.id)?.best,
+                      data.lessons[l.id].best,
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

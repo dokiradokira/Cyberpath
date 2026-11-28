@@ -157,6 +157,7 @@ test("touch-sized inline details stay in flow at phone and tablet widths in both
       ),
     ).toBe(true);
     await page.goto("/vocabulary");
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
     await page.getByRole("button", { name: "闪卡复习", exact: true }).click();
     await expect(
       page.getByRole("region", { name: "词汇复习卡片" }),

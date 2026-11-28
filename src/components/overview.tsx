@@ -16,6 +16,8 @@ import { courseSummaries } from "../content/course-summaries";
 import { availableLessons, lessons } from "../content/lessons";
 import { useLearning } from "./learning-provider";
 import { lessonHref } from "../lib/reading";
+import { useQuizScores } from "../hooks/use-quiz-scores";
+import { formatQuizScore, matchingLatest } from "../lib/quiz-scores";
 export function CourseCards() {
   const { data } = useLearning();
   return (
@@ -66,6 +68,7 @@ export function CourseCards() {
   );
 }
 export function Overview() {
+  const scores = useQuizScores();
   const { data } = useLearning(),
     current = availableLessons.find((l) => l.id === data.currentLesson)!,
     completed = availableLessons.filter(
@@ -77,15 +80,25 @@ export function Overview() {
       .sort((a, b) =>
         data.lessons[b.id].updated.localeCompare(data.lessons[a.id].updated),
       ),
-    lastQuiz =
-      availableLessons
-        .filter((l) => data.lessons[l.id].lastQuizAt)
-        .sort((a, b) =>
-          data.lessons[b.id].lastQuizAt!.localeCompare(
-            data.lessons[a.id].lastQuizAt!,
-          ),
-        )[0] ??
-      availableLessons.find((l) => data.lessons[l.id].latest !== null),
+    lastQuiz = availableLessons
+      .map((lesson) => {
+        const record = data.lessons[lesson.id];
+        const attempt = matchingLatest(
+          scores?.get(lesson.id)?.latest,
+          record.latest,
+          record.lastQuizAt,
+        );
+        return {
+          lesson,
+          record,
+          attempt,
+          at: attempt?.at ?? record.lastQuizAt,
+        };
+      })
+      .filter(({ record, attempt }) => record.latest != null || attempt)
+      .sort(
+        (a, b) => (b.at ? Date.parse(b.at) : 0) - (a.at ? Date.parse(a.at) : 0),
+      )[0],
     recommended = availableLessons.find((l) => !data.lessons[l.id].completed),
     upcoming = lessons.filter((l) => !l.available);
   return (
@@ -132,12 +145,11 @@ export function Overview() {
             最近测验成绩 <Trophy size={17} />
           </span>
           <strong>
-            {lastQuiz ? data.lessons[lastQuiz.id].latest : "—"}
-            <small>{lastQuiz ? " / 5" : ""}</small>
+            {formatQuizScore(lastQuiz?.attempt, lastQuiz?.record.latest)}
           </strong>
           <small>
             {lastQuiz
-              ? `Lesson ${lastQuiz.number}${data.lessons[lastQuiz.id].lastQuizAt ? "" : " · 旧档案，测验时间未知"}`
+              ? `Lesson ${lastQuiz.lesson.number}${lastQuiz.at ? "" : " · 旧档案，测验时间未知"}`
               : "尚无测验记录"}
           </small>
         </div>

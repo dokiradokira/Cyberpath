@@ -88,3 +88,16 @@ it("rejects hostile review shapes", () => {
     ),
   ).toThrow();
 });
+
+it("accepts the exact previous OS quiz shape without accepting mismatched new question IDs", () => {
+  const progress = initialProgress();
+  const record = progress.lessons["operating-systems-basics"];
+  Object.assign(record, { latest: 4, best: 5, incorrect: ["o5"] });
+  expect(
+    parseProgress(JSON.stringify(progress)).lessons["operating-systems-basics"],
+  ).toEqual(record);
+  record.incorrect = ["o7"];
+  expect(() => parseProgress(JSON.stringify(progress))).toThrow(
+    "测验成绩与错题记录不一致",
+  );
+});

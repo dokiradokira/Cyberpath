@@ -14,6 +14,7 @@ export type OsResult = {
   completion: Record<string, number>;
   waiting: Record<string, number>;
   turnaround: Record<string, number>;
+  response: Record<string, number>;
   avgWaiting: number;
   order: string[];
 };
@@ -30,23 +31,23 @@ function emptyResult(procs: OsProcess[]): OsResult {
     completion: Object.fromEntries(procs.map((p) => [p.id, 0])),
     waiting: Object.fromEntries(procs.map((p) => [p.id, 0])),
     turnaround: Object.fromEntries(procs.map((p) => [p.id, 0])),
+    response: Object.fromEntries(procs.map((p) => [p.id, 0])),
     avgWaiting: 0,
     order: [],
   };
 }
 
-function finish(
-  procs: OsProcess[],
-  timeline: Slice[],
-): OsResult {
+function finish(procs: OsProcess[], timeline: Slice[]): OsResult {
   const completion: Record<string, number> = {};
   const waiting: Record<string, number> = {};
   const turnaround: Record<string, number> = {};
+  const response: Record<string, number> = {};
   const order: string[] = [];
   for (const p of procs) {
     let last = 0;
     for (const slice of timeline) if (slice.pid === p.id) last = slice.t + 1;
     completion[p.id] = last;
+    response[p.id] = (timeline.find((slice) => slice.pid === p.id)?.t ?? p.arrival) - p.arrival;
     turnaround[p.id] = last - p.arrival;
     waiting[p.id] = turnaround[p.id] - p.burst;
     if (last > 0) order.push(p.id);
@@ -58,6 +59,7 @@ function finish(
     completion,
     waiting,
     turnaround,
+    response,
     avgWaiting: procs.length ? total / procs.length : 0,
     order,
   };
@@ -88,10 +90,7 @@ export function simulateFcfs(procs: OsProcess[]): OsResult {
  * Round robin with a fixed quantum. Arrivals are admitted before the next
  * process is chosen, which is the usual textbook assumption.
  */
-export function simulateRoundRobin(
-  procs: OsProcess[],
-  quantum = 2,
-): OsResult {
+export function simulateRoundRobin(procs: OsProcess[], quantum = 2): OsResult {
   if (!procs.length) return emptyResult(procs);
   const q = Math.max(1, Math.floor(quantum));
   const remaining = new Map(procs.map((p) => [p.id, p.burst]));
@@ -109,10 +108,6 @@ export function simulateRoundRobin(
     }
   };
   admit();
-  if (!queue.length && admitted < order.length) {
-    t = order[0].arrival;
-    admit();
-  }
   while (queue.length || admitted < order.length) {
     if (!queue.length) {
       timeline.push({ t, pid: null });

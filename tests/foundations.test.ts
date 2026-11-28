@@ -260,6 +260,26 @@ it("teaches shell expansion before asking learners to explain the shell", () => 
   expect(permissions).toContain("search this directory");
 });
 
+it("aligns shell quiz wording, goals and the argument-vector exercise", () => {
+  const lesson = foundationsLessons[2];
+  const l1 = lesson.quiz.find((q) => q.id === "l1")!;
+  expect(l1.options[l1.answer]).toContain("built-in");
+  expect(l1.options[l1.answer]).toContain("external");
+  expect(l1.explanation).toContain("built-in");
+  expect(l1.explanation).toContain("external");
+  const l3 = lesson.quiz.find((q) => q.id === "l3")!;
+  expect(l3.prompt).toContain("regular file");
+  expect(lesson.brief!.technicalGoals.join(" ")).toContain("argument vector");
+  expect(lesson.objectives.join(" ")).toContain("shell variables");
+  const exercise = lesson.exercises![0];
+  expect(exercise.level).toBe("Understand");
+  if (exercise.level === "Understand") {
+    expect(exercise.prompt).toContain("printf");
+    expect(exercise.options[exercise.answer]).toContain("file2.txt");
+    expect(exercise.feedback[exercise.answer]).toContain("glob");
+  }
+});
+
 it("aligns loader, page fault and Windows counters with demand paging", () => {
   const lesson = foundationsLessons[0];
   const program = lesson.sections.find((s) => s.id === "hsw-program-run")!.text;

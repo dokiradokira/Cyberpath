@@ -52,8 +52,9 @@ function ExpansionFlow() {
       <figcaption>
         <strong lang="en">From one line to argv</strong> ·
         先解析语法，再展开变量与波浪号；只有未加引号的结果会继续分词和匹配路径名，最后移除引号并把参数交给程序。Bash
-        还会在这个阶段处理 brace、command substitution 和 arithmetic
-        expansion；本课聚焦变量、引号、分词、glob 与波浪号。
+        的完整顺序还包括 brace expansion（在 tilde 和 parameter expansion
+        之前）以及 command substitution、arithmetic expansion；本图只展开本课重点阶段，不代表
+        Bash 的全部处理流程。
       </figcaption>
     </figure>
   );
@@ -179,8 +180,11 @@ printf '<%s>\\n' "*.txt"        # literal *.txt`}</Code>
 printf '<%s>\\n' ~/Documents
 printf '<%s>\\n' "~"   # literal ~`}</Code>
 
-      <h4 lang="en">The complete order</h4>
+      <h4 lang="en">The expansion order covered in this lesson</h4>
       <ExpansionFlow />
+      <p lang="en">
+        <AnnotatedText text="Bash performs additional expansion phases, including brace expansion, arithmetic expansion and command substitution. Brace expansion runs before tilde and parameter expansion. This diagram focuses on the phases covered in this lesson, not every phase Bash supports." />
+      </p>
       <p lang="en">
         <AnnotatedText text="The order explains the results. Parsing first recognizes quotes and operators. Bash then performs its expansion phases; this lesson covers tilde and parameter expansion. Only unquoted results are split into words, and only unquoted words undergo pathname expansion. Quote removal comes last, and the remaining words become the argument vector passed to the command." />
       </p>

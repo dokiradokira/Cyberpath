@@ -26,6 +26,30 @@ it("resolves inflections to existing IDs and prefers complete technical phrases"
     findTerms("A records and AAAA records").map((m) => m.entry.id),
   ).toEqual(["a record", "aaaa record"]);
 });
+
+it("keeps PATH and other acronyms case-sensitive without breaking phrases", () => {
+  expect(findTerms("path").map((m) => m.entry.id)).toEqual([]);
+  expect(findTerms("The path is long.").map((m) => m.entry.id)).toEqual([]);
+  expect(findTerms("PATH").map((m) => m.entry.id)).toEqual(["path variable"]);
+  expect(findTerms("$PATH").map((m) => m.entry.id)).toEqual(["path variable"]);
+  expect(findTerms("path variable").map((m) => m.entry.id)).toEqual([
+    "path variable",
+  ]);
+  expect(findTerms("PATH variable").map((m) => m.entry.id)).toEqual([
+    "path variable",
+  ]);
+  expect(findTerms("PATH").map((m) => m.text)).toEqual(["PATH"]);
+  expect(findTerms("pc dma alu").map((m) => m.entry.id)).toEqual([
+    "program counter",
+    "direct memory access",
+    "ALU",
+  ]);
+  expect(findTerms("PC DMA ALU").map((m) => m.entry.id)).toEqual([
+    "program counter",
+    "direct memory access",
+    "ALU",
+  ]);
+});
 it("covers the DNS sample's prerequisite, goals, lab and feedback vocabulary with the shared dictionary", () => {
   for (const text of [
     "client IP address URL host",

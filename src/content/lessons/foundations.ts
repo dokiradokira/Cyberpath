@@ -1182,19 +1182,23 @@ const linuxCommandLine: Lesson = {
       "Read a prompt and determine your current directory before running a command.",
       "Resolve absolute and relative paths, including . and .., without guessing.",
       "Decode rwx permissions from ls -l and choose a safer mode than 777.",
+      "Distinguish shell variables from environment variables, and explain single quotes, double quotes, word splitting and pathname expansion.",
+      "Predict the final argument vector of a command containing a quoted variable and a glob.",
       "Compose commands with pipes and redirection and explain where each stream goes.",
     ],
     englishGoals: [
       "Use directory, path and permission precisely instead of pointing at icons.",
       "Read error messages such as 'No such file or directory' as evidence about the path.",
       "Describe a procedure with before, after and unless.",
+      "Describe expansion with verbs such as expand, split, match and quote.",
     ],
     completion:
-      "完成标准：在模拟终端中创建目录、写入文件、读取内容并修改权限，同时用英文解释每条命令的三个部分：命令、选项、参数。",
+      "完成标准：在模拟终端中创建目录、写入文件、读取内容并修改权限；用英文解释每条命令的三个部分（命令、选项、参数），并能预测变量、引号和通配符展开后程序收到的最终参数。",
   },
   objectives: [
     "Explain the difference between a terminal and a shell.",
     "Navigate a file system with absolute and relative paths.",
+    "Distinguish shell variables from environment variables and predict quoting, splitting and globbing.",
     "Use chmod to remove permissions that are not needed.",
   ],
   sections: [
@@ -1623,13 +1627,13 @@ const linuxCommandLine: Lesson = {
       prompt: "What does the shell do when you type a command?",
       options: [
         "It compiles the command into machine code and runs it on the CPU directly",
-        "It parses and expands the command, then asks the operating system to execute a program",
+        "It parses and expands the command, then runs a built-in itself or starts an external program",
         "It sends the command to the terminal emulator for execution",
         "It stores the command in the file system",
       ],
       answer: 1,
       explanation:
-        "The shell interprets the line, expands paths and shell variables, then requests execution through the operating system.",
+        "The shell parses and expands the line. A built-in such as cd or export runs inside the shell; for an external command, the shell asks the operating system to start a new process.",
     },
     {
       id: "l2",
@@ -1647,7 +1651,7 @@ const linuxCommandLine: Lesson = {
     },
     {
       id: "l3",
-      prompt: "What does chmod 640 allow?",
+      prompt: "What does chmod 640 allow for a regular file?",
       options: [
         "Owner reads and writes; group reads; others have no access",
         "Everyone reads and writes",
@@ -1728,14 +1732,20 @@ const linuxCommandLine: Lesson = {
   exercises: [
     {
       level: "Understand",
-      prompt: "Which part of ls -l /var/log is the argument?",
-      options: ["ls", "-l", "/var/log", "The whole line"],
-      answer: 2,
+      prompt:
+        "In ls -l /var/log, which part is the argument? With NAME=\"Cyber Path\" and files file1.txt and file2.txt, what does printf '<%s>\\n' \"$NAME\" *.txt receive after the command name?",
+      options: [
+        "/var/log; the format, Cyber Path, file1.txt and file2.txt",
+        "/var/log; the format, Cyber, Path, file1.txt and file2.txt",
+        "ls; the format, Cyber Path, file1.txt and file2.txt",
+        "/var/log; the format, Cyber Path and the literal *.txt",
+      ],
+      answer: 0,
       feedback: [
-        "ls is the command being run.",
-        "-l is an option that changes the output format.",
-        "Correct. The path names what the command operates on.",
-        "The whole line is a command line, not a single argument.",
+        "Correct. /var/log is the path argument; quoting keeps Cyber Path as one argument, and the unquoted glob expands to the two filenames.",
+        "The unquoted name would split, but double quotes preserve Cyber Path as one argument.",
+        "ls is the command, not the argument; /var/log is the path it acts on.",
+        "An unquoted glob is expanded by the shell; the program receives the matching filenames, not the literal pattern.",
       ],
     },
     {

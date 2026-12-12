@@ -51,32 +51,34 @@ function collectMatches(
   pattern: string,
   flags: string,
   exact: boolean,
+  plural = true,
 ): TermMatch[] {
   if (!pattern) return [];
-  return [...text.matchAll(new RegExp(`\\b(${pattern})(s?)\\b`, flags))].map(
-    (match) => {
-      // Lowercase "a record" is usually an English article plus the generic noun,
-      // whereas "A record" names the IPv4 resource-record type.
-      const article =
-        match[1].toLowerCase() === "a record" && match[0].startsWith("a ");
-      const start = match.index! + (article ? 2 : 0);
-      const entry = exact
-        ? byExactForm.get(match[1])
-        : byForm.get(article ? "record" : match[1].toLowerCase());
-      return {
-        text: article ? match[0].slice(2) : match[0],
-        start,
-        end: match.index! + match[0].length,
-        entry: entry!,
-        context: contextAt(text, start),
-      };
-    },
-  );
+  const suffix = plural ? "(s?)" : "";
+  return [
+    ...text.matchAll(new RegExp(`\\b(${pattern})${suffix}\\b`, flags)),
+  ].map((match) => {
+    // Lowercase "a record" is usually an English article plus the generic noun,
+    // whereas "A record" names the IPv4 resource-record type.
+    const article =
+      match[1].toLowerCase() === "a record" && match[0].startsWith("a ");
+    const start = match.index! + (article ? 2 : 0);
+    const entry = exact
+      ? byExactForm.get(match[1])
+      : byForm.get(article ? "record" : match[1].toLowerCase());
+    return {
+      text: article ? match[0].slice(2) : match[0],
+      start,
+      end: match.index! + match[0].length,
+      entry: entry!,
+      context: contextAt(text, start),
+    };
+  });
 }
 
 export function findTerms(text: string) {
   const matches = [
-    ...collectMatches(text, sensitivePattern, "g", true),
+    ...collectMatches(text, sensitivePattern, "g", true, false),
     ...collectMatches(text, insensitivePattern, "gi", false),
   ].sort(
     (a, b) =>

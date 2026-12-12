@@ -195,9 +195,9 @@ printf '<%s>\\n' "~"   # literal ~`}</Code>
       <h4 lang="en">Worked example with a final argument vector</h4>
       <Code>{`NAME="Cyber Path"
 touch file1.txt file2.txt
-printf '<%s>\\n' "$NAME" *.txt`}</Code>
+printf '<%s>\\n' "$NAME" file?.txt`}</Code>
       <p lang="en">
-        <AnnotatedText text="The command after expansion receives four arguments beyond the command name: the format, Cyber Path as one argument, file1.txt, and file2.txt. Quote removal deletes the quote characters. If the double quotes around $NAME were removed, Cyber and Path would become two separate arguments; if the glob were quoted, the program would receive the literal pattern." />
+        <AnnotatedText text="The command after expansion receives four arguments beyond the command name: the format, Cyber Path as one argument, file1.txt, and file2.txt. The pattern file?.txt matches only the two one-character file names, not file10.txt or the report files from the earlier example. Quote removal deletes the quote characters. If the double quotes around $NAME were removed, Cyber and Path would become two separate arguments; if the glob were quoted, the program would receive the literal pattern." />
       </p>
       <Code>{`<Cyber Path>
 <file1.txt>

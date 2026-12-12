@@ -27,7 +27,7 @@ it("resolves inflections to existing IDs and prefers complete technical phrases"
   ).toEqual(["a record", "aaaa record"]);
 });
 
-it("keeps PATH and other acronyms case-sensitive without breaking phrases", () => {
+it("keeps PATH case-sensitive while preserving other acronyms and phrases", () => {
   expect(findTerms("path").map((m) => m.entry.id)).toEqual([]);
   expect(findTerms("The path is long.").map((m) => m.entry.id)).toEqual([]);
   expect(findTerms("PATH").map((m) => m.entry.id)).toEqual(["path variable"]);
@@ -49,6 +49,9 @@ it("keeps PATH and other acronyms case-sensitive without breaking phrases", () =
     "direct memory access",
     "ALU",
   ]);
+  for (const plural of ["PATHs", "$PATHs", "PATHS"])
+    expect(findTerms(plural).map((m) => m.entry.id)).toEqual([]);
+  expect(findTerms("packets").map((m) => m.entry.id)).toEqual(["packet"]);
 });
 it("covers the DNS sample's prerequisite, goals, lab and feedback vocabulary with the shared dictionary", () => {
   for (const text of [

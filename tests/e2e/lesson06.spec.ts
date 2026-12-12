@@ -26,6 +26,15 @@ test("eight illustrated chapters share one terminal and preserve its path and mo
   await expect(page.locator("#lin-shell")).toContainText("file?.txt");
   await expect(page.locator("#lin-shell")).toContainText("report[1-3].txt");
   await expect(page.locator("#lin-shell")).toContainText("Quote removal");
+  const workedExample = page
+    .locator("#lin-shell .shell-code")
+    .filter({ hasText: "Cyber Path" })
+    .filter({ hasText: "file?.txt" })
+    .last();
+  await expect(workedExample).toContainText("file?.txt");
+  await expect(page.locator("#lin-shell")).toContainText(
+    "not file10.txt or the report files",
+  );
   const prediction = page.locator("#lin-shell .shell-prediction");
   await prediction.locator("summary").click();
   await expect(prediction).toContainText("file1.txt and file2.txt");

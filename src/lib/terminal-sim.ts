@@ -207,7 +207,11 @@ export function runCommand(
       return state;
     }
     if (node.type === "file") {
-      write(state, [target ?? absolute]);
+      write(state, [
+        long
+          ? `-${permString(node.mode)}  ${target ?? absolute}`
+          : (target ?? absolute),
+      ]);
       return state;
     }
     const names = Object.keys(node.children).sort();

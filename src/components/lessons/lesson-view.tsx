@@ -14,6 +14,7 @@ import { resolveSection } from "../../lib/reading";
 import { ChapterNavigation } from "./chapter-navigation";
 import { DnsGoals, DnsWorkshop } from "./dns-workshop";
 import { LessonGoals } from "./lesson-goals";
+import { LinuxWorkshop } from "./linux-workshop";
 import { SchedulerWorkshop } from "./scheduler-workshop";
 import { LessonPractice } from "./lesson-practice";
 function Command({
@@ -170,6 +171,9 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
                 ))}
                 {lesson.id === "operating-systems-basics" &&
                   s.id === "osb-scheduling" && <SchedulerWorkshop />}
+                {lesson.id === "linux-command-line" && (
+                  <LinuxWorkshop section={s.id} />
+                )}
                 <button className="text-button" onClick={() => track(s.id)}>
                   {record.section === s.id ? "已保存章节书签" : "保存章节书签"}
                 </button>
@@ -199,7 +203,8 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
             .filter(
               (id) =>
                 !(lesson.id === "dns-tcp-web" && id === "dns") &&
-                !(lesson.id === "operating-systems-basics" && id === "os"),
+                !(lesson.id === "operating-systems-basics" && id === "os") &&
+                !(lesson.id === "linux-command-line" && id === "terminal"),
             )
             .map((id) => (
               <Lab key={id} id={id as LabId} />

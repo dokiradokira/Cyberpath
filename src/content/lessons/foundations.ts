@@ -1168,75 +1168,79 @@ const linuxCommandLine: Lesson = {
   zh: "Linux 与命令行",
   description:
     "Use paths, permissions and pipes to inspect a system safely, one command at a time.",
-  minutes: 65,
+  minutes: 85,
   available: true,
   introducedIn: 2,
   category: "Linux 与命令行",
   brief: {
     prerequisites: [
       "You can explain what a process and a file system are (Lesson 5).",
-      "You have opened a terminal at least once, even if you only typed a command someone gave you.",
+      "No previous terminal practice is assumed; start with the simulated prompt.",
       "No Linux installation is required. The lab runs in the browser against a simulated file system.",
     ],
     technicalGoals: [
       "Read a prompt and determine your current directory before running a command.",
       "Resolve absolute and relative paths, including . and .., without guessing.",
       "Decode rwx permissions from ls -l and choose a safer mode than 777.",
+      "Distinguish shell variables from environment variables, and explain single quotes, double quotes, word splitting and pathname expansion.",
+      "Predict the final argument vector of a command containing a quoted variable and a glob.",
       "Compose commands with pipes and redirection and explain where each stream goes.",
     ],
     englishGoals: [
       "Use directory, path and permission precisely instead of pointing at icons.",
       "Read error messages such as 'No such file or directory' as evidence about the path.",
       "Describe a procedure with before, after and unless.",
+      "Describe expansion with verbs such as expand, split, match and quote.",
     ],
     completion:
-      "完成标准：在模拟终端中创建目录、写入文件、读取内容并修改权限，同时用英文解释每条命令的三个部分：命令、选项、参数。",
+      "完成标准：在模拟终端中创建目录、写入文件、读取内容并修改权限；用英文解释每条命令的三个部分（命令、选项、参数），并能预测变量、引号和通配符展开后程序收到的最终参数。",
   },
   objectives: [
     "Explain the difference between a terminal and a shell.",
     "Navigate a file system with absolute and relative paths.",
+    "Distinguish shell variables from environment variables and predict quoting, splitting and globbing.",
     "Use chmod to remove permissions that are not needed.",
   ],
   sections: [
     {
       id: "lin-case-study",
       title: "The server has no desktop",
-      text: "A teammate sends a message: 'Run these three commands on the server, it will fix the deploy.' The first line is sudo rm -rf /var/app/cache/*. You have never seen this server. You do not know which directory you are in, whether the path exists, or what the commands will delete.\n\nOn a graphical desktop, the file manager shows where you are. On a server, the prompt and the output are the interface. The first three commands you should learn are not the powerful ones. They are pwd, ls and cd, because they answer 'where am I', 'what is here' and 'how do I move' before anything changes.\n\nThis lesson teaches the command line as a language with a small grammar: a command, its options and its arguments, reading from standard input and writing to standard output. Once the grammar is clear, unfamiliar commands become readable instead of magical.",
+      text: "A deployment has stalled. Your teammate gives you a command and says it will clear the build cache. The machine has no desktop. Before you run anything, find out where the shell is, what is in that directory, and whether the command reads or changes state.\n\nServers often run without a graphical desktop because operators need to automate repeatable work and manage machines remotely. A text command can be reviewed, logged, and scripted. The same flexibility makes a mistake easy to repeat. Saving a command in a script does not prove that its targets are correct.\n\nRun a command you can explain. Use pwd to inspect the current working directory and ls to inspect names. Use cd deliberately when you need a different starting point, then check pwd again. A relative path in a deployment script may work from the project root and fail or touch the wrong file after you change directory.\n\nAsk whether the operation creates, overwrites, deletes, or needs elevated privileges. If the target or effect is unclear, stop. Practise below in the browser and use a disposable directory for any independent Linux exercise.",
     },
     {
       id: "lin-shell",
       title: "Terminal, shell and the prompt",
-      text: "A terminal is the window that displays text and sends your keystrokes. A shell is the program inside it that reads a command, expands it and asks the kernel to run it. Bash and zsh are common shells. The distinction matters when a command works in one shell and fails in another.\n\nThe prompt is a status line, not decoration. A typical prompt looks like student@server:~$. The part before @ is the user, the part after it is the host, the colon separates the current directory, and the final character often signals privilege: $ for a normal user and # for root. Copying a command without reading the prompt is how people run dangerous commands in the wrong place.\n\nA command line has three parts. The command is the program, options modify its behavior and usually start with a dash, and arguments name what it operates on. In ls -l /var/log, ls is the command, -l is an option, and /var/log is an argument. Commands are case-sensitive, and a command that is not found is usually a PATH problem, not a typo in the file.",
+      text: "A terminal emulator presents text and passes your keystrokes to a program such as Bash or Zsh. The shell is the program that interprets the command line. The operating system manages processes, files, and devices. When a child program writes output to the terminal, the terminal emulator displays it; it did not run the command itself.\n\nIn ls -l /var/log, ls names the command, -l is an option that requests the long listing format, and /var/log is the argument it acts on. A prompt such as student@server:~$ can show user, host and location. The shell can customize every character, so $ and # are conventions, not proof of identity or authority.\n\nThe shell parses the input to find words and operators, then applies expansions such as tilde expansion and pathname matching where appropriate. Quotes protect boundaries so that a name containing a space can remain a single argument. For an ordinary external command name without a slash, the shell can search PATH, an ordered list of directories, after considering its own functions and built-ins. A command containing a slash gives a path directly. Search order matters when names repeat.\n\nA built-in command runs as part of the shell. cd changes the current working directory of that process. An external program usually runs in a separate process that inherits the starting directory. It can change its own directory, but the parent shell keeps its old one. That is why running cd inside a child shell does not move your original prompt.\n\nA shell variable stores text under a name. NAME=\"Cyber Path\" defines one; $NAME asks the shell to substitute its value. HOME is normally an environment variable inherited by child processes, while an ordinary shell variable stays inside the current shell unless exported. An undefined shell variable and a shell variable set to an empty string both usually expand to nothing, although a quoted empty value still produces one empty argument.\n\nQuotes decide which substitutions happen. Single quotes keep their contents literal, double quotes allow variable expansion but keep the result as one word, and no quotes at all expose the result to word splitting and pathname expansion. The shell removes the quote characters before the program receives its arguments, so the program never sees them; this final step is called quote removal.",
     },
     {
       id: "lin-paths",
       title: "Paths are addresses for files",
-      text: "The file system is a tree that starts at the root, written as /. Your home directory is usually /home/student and is abbreviated as ~. An absolute path starts at the root, such as /etc/ssh/sshd_config. A relative path starts from your current directory, such as ../logs/app.log. The single dot means the current directory and two dots mean its parent.\n\nPath resolution is literal. If you are in /home/student and run cat notes.txt, the shell looks for /home/student/notes.txt. If you are in /var/log, the same command looks somewhere else and fails with 'No such file or directory'. The error is evidence about the resolved path, not proof that the file never existed.\n\nSpaces and special characters need quoting, because the shell splits arguments on spaces. A path with a space must be written as 'my notes.txt' or escaped. This is why a file that seems to exist can be invisible to a command: the shell passed a different argument than you intended.",
+      text: "A pathname is a list of components separated by slashes. An absolute path starts at the root directory /. A relative path starts at the current working directory. A home directory is the account’s personal directory; it is not necessarily the current one. A single dot names the current directory and two dots name its parent. At the root, moving to the parent still leaves you at the root.\n\nIn the practice tree, /home/student/readme.txt names the same file from anywhere. From /home/student, cat readme.txt finds it; from /home/student/projects, cat ../readme.txt finds it. From /var/log, cat readme.txt instead looks for /var/log/readme.txt. Use pwd to locate the starting point before trying to resolve a path.\n\nIn Bash, an unquoted leading ~ normally expands to the home directory before the program sees its arguments. The kernel does not recognize ~ as a special directory. After expansion, when the program asks the kernel to open a path, Linux walks the components and checks permission to traverse each intermediate directory. The practice terminal instead uses a simplified tree and normalizes dot segments before lookup; it does not model symbolic links or access checks.\n\nIf a file is named field notes.txt, quote the whole filename to pass it as one argument: cat 'field notes.txt'. Without quotes, the program receives two separate arguments. Before entering the lab, predict the output of pwd at launch. Then predict what cd projects changes and what cat ../readme.txt prints. Try each command in order, then use cd ~ to return. The same terminal remains available from the file and permission chapters.",
     },
     {
       id: "lin-files",
       title: "Inspecting and changing files safely",
-      text: "ls lists names, ls -l adds permissions, owner, size and time, and ls -a includes hidden files whose names start with a dot. file reports the detected type, which may differ from the extension. These commands only read; they are safe to run while you build a mental map of a directory.\n\nmkdir creates a directory and mkdir -p creates missing parents. cp copies, mv moves or renames, and rm removes. These commands overwrite or delete without a recycle bin, so the safe habit is to list the target first and to quote paths that contain spaces. rm -rf removes a directory tree recursively and forcefully; it does not ask for confirmation.\n\nRedirection and pipes turn single commands into procedures. The greater-than sign writes standard output to a file and destroys the old contents; two greater-than signs append. The vertical bar sends one command's output into another command's input. echo hello > notes.txt followed by cat notes.txt is a complete, testable data flow.",
+      text: "Files have contents (bytes) and metadata such as type, size, timestamps, owner and mode. ls inspects names, ls -l shows selected metadata, and ls -a includes entries whose names begin with a dot. cat reads file contents to standard output. On real Linux, less pages through output; head and tail sample the start or end. Those three external tools are examples here and are not implemented by the practice terminal.\n\nCreating a directory with mkdir adds a directory entry. touch creates an empty file if absent and normally updates timestamps if present. The practice terminal does not track timestamps. cp creates a copy or overwrites a destination; mv moves or renames a directory entry, or may copy then remove the source across file systems. Both can replace an existing destination. Neither is implemented in the practice terminal.\n\nrm removes directory entries rather than sending them to a recycle bin. Before deleting or overwriting on a real system, inspect the precise target and its parent, use a disposable copy, and make sure you have a recovery plan. An unquoted wildcard such as *.txt can expand to multiple names before the program starts. Inspect what matches; quoting the pattern prevents normal pathname expansion in Bash.\n\nIn the practice terminal, return home, create notes with mkdir -p notes, and write one line to a disposable file using echo hello > notes/today.txt. Use cat notes/today.txt to verify its contents, then ls -l notes to inspect metadata. Keep the file for the permission chapter. The simulator handles simple echo redirection but does not implement wildcard expansion or full shell syntax.",
     },
     {
       id: "lin-permissions",
       title: "Permissions are a safety system",
-      text: "Every file has an owner, a group and a permission set for three audiences: user, group and other. The letters r, w and x mean read, write and execute. In ls -l, the first character is the type, and the next nine characters are three groups of three permissions. A line beginning with -rw-r--r-- describes a regular file that the owner can read and write, while everyone else can only read.\n\nNumeric modes are shorthand. Each permission has a value: read is 4, write is 2 and execute is 1. Adding them gives one digit per audience, so 644 means rw-r--r-- and 600 means rw-------. chmod changes these bits. The execute bit is required for a script to run as a program, which is why copying a script can appear to break it.\n\n777 grants read, write and execute to everyone. It is popular because it makes errors disappear, and it is a bad default because it removes the protection that permissions exist to provide. Prefer the least privilege that still works: 600 for private files, 644 for shared readable files, 755 for directories and executables that must be public. Changing owner requires root, so sudo chown should be a deliberate act, not a reflex.",
+      text: "A regular file has an owner and a group. The basic mode bits distinguish the owner, a matching group, and others. For a regular file, read permits reading contents, write permits modifying them, and execute is needed to run it directly as a program, subject to other checks. A permission check does not combine the owner, group and others columns into one grant.\n\nFor a directory, read usually lets you list names, and execute means search: it lets you traverse the directory or access an entry whose name you know. Writing directory entries generally needs both write and search. A readable file can still produce Permission denied if an ancestor lacks search access. Changing a file’s own write bit is not a reliable way to prevent removal of its name from a writable directory.\n\nNumeric mode assigns read=4, write=2, execute=1, then sums each subject’s bits. Mode 600 gives only the owner read and write; 640 also lets the group read. Mode 755 is rwxr-xr-x: the owner can read, write and execute; the group and others can read and execute. On a regular file, that execute bit means “run this file as a program.” On a directory, the same execute bit means “search this directory”: traverse it or reach a known entry. Mode 755 therefore makes a directory readable and traversable by everyone; apply it to a file only when other users should be able to execute that file. Compare chmod 755 script.sh with chmod 755 shared/: identical bits, different meaning for the x position. Mode 777 grants all three bits to every class, a poor default. To derive a mode, write the desired owner/group/other triples in rwx order, then add 4+2+1 within each triple. On real Linux, symbolic mode such as chmod g-w notes/today.txt removes one permission without replacing all the other bits.\n\nOwnership affects which rules apply and who can change mode; ACLs can add named users and groups, and policies such as SELinux may further restrict access. In the shared practice terminal, predict how 600 will appear, run chmod 600 notes/today.txt, then verify with ls -l notes. The simulator changes and displays mode metadata only. It neither models account ownership nor enforces real authorization.",
     },
     {
       id: "lin-pipes",
       title: "Compose small tools",
-      text: "Unix tools are small on purpose. grep filters lines, wc counts them, sort orders them, uniq removes adjacent duplicates and head shows the first few. None of them tries to do everything. A pipeline connects them: cat access.log | grep 500 | wc -l counts server errors without writing a program.\n\nStreams have numbers. Standard input is 0, standard output is 1 and standard error is 2. The greater-than sign redirects output, two greater-than signs append, and 2> redirects errors. A common mistake is to redirect output and still see errors on the screen, because errors travel on a different stream. Redirecting both requires 2>&1, and the order of redirections matters.\n\nExit status reports success. A command that finishes normally returns 0; a failure returns a nonzero value, available as $?. In a pipeline, the status usually reflects the last command unless the shell is configured with pipefail. This is why a pipeline can look successful while an earlier command failed.",
+      text: "A file descriptor is a process-local number that refers to an open input or output. By convention fd 0 is standard input (stdin), fd 1 standard output (stdout), and fd 2 standard error (stderr). Separate normal output from diagnostics so that a program consuming records does not have to parse error messages.\n\nA shell pipeline connects a writer’s stdout to the next command’s stdin with a pipe. On real Linux, grep ERROR /var/log/app.log | wc -l counts matching lines, not individual error events. The shell configures the pipe and the processes can run concurrently. The pipe passes bytes; it does not store a named output file. Redirecting stdout with > opens a file for output and normally truncates it before execution; >> opens it for append. With command > out.txt, stderr can still appear at the terminal because fd 2 was not redirected.\n\nUse 2> errors.txt to redirect stderr separately. In Bash, 2>&1 duplicates the current destination of fd 1 onto fd 2. Redirections are processed left to right: command > out.txt 2>&1 sends both to the file, while command 2>&1 > out.txt leaves errors going to the original stdout destination (often the terminal). The earlier copy does not follow later changes.\n\nAn exit status is a number reporting how a command finished. Zero conventionally means success; nonzero meanings are command-specific. Without pipefail, a Bash pipeline reports the last command’s status. If grep cannot open the input but wc reads an empty stream and succeeds, the pipeline may still report zero. With pipefail, it reports the rightmost nonzero command status, or zero if all succeed. Check status before treating output as evidence.\n\nThe SVG is a model of a real shell. Only simple echo text > file and echo text >> file work in the browser terminal. General pipelines, fd duplication, independent stderr and pipefail are not simulated.",
     },
     {
       id: "lin-safety",
       title: "Read before you run",
-      text: "Powerful commands are not evil, but they are unforgiving. rm -rf deletes recursively without confirmation. A wildcard in the wrong directory expands to more than you expected. Piping a downloaded script into a shell executes code you have not read, with your permissions. chmod 777 removes a boundary that may be the only thing protecting a file.\n\nThe safe procedure is short. Run pwd to confirm location. Run ls on the target. Read the command from left to right and identify every argument. Prefer a dry run or a copy first. Keep backups of anything you cannot recreate. When a command comes from the internet, read it before running it, and never paste a sudo command you do not understand.\n\nErrors are information. 'Permission denied' means the permission bits or ownership blocked you, not that the file is missing. 'No such file or directory' means the resolved path does not exist, which may be a path or a working-directory problem. 'Command not found' means the shell could not find the program in PATH. Each message points at a different layer of the system.",
+      text: "Read an error as evidence about a layer, then find a small, safe check that distinguishes plausible causes. Start with pwd and inspect the target, including spelling and quoting. Verify the destination before redirecting. In a disposable directory, copy valuable output to a new file first rather than testing an overwrite on the original.\n\nCommand not found points at shell command lookup: check spelling, built-ins, and PATH before changing system settings. No such file or directory can mean the current directory is wrong, a parent component is missing, or a link target is missing. If a name contains spaces, confirm the whole name reached the program as one quoted argument.\n\nPermission denied may arise during path traversal or final access. Inspect the owner, mode and search access for each parent, then consider ACLs or other policy. Is a directory means an operation expected a different kind of object. Inspect its type before retrying. Operation not permitted often signals a restricted action, such as a mode change by a non-owner without suitable privilege. Check the operation and the applicable policy rather than making all permissions wider.\n\nConsider a script that writes a report with > and now shows only the last run. If there is no lookup or access error, inspect the redirection before blaming the data source. Truncation is normally expected when > opens an existing file. Use a new destination for experiments; choose >> only if keeping and appending older records is what you intend.",
     },
     {
       id: "lin-summary",
       title: "From commands to systems",
-      text: "You can now read a prompt, resolve a path, inspect a directory, change permissions deliberately and connect tools with pipes. Those skills transfer directly to servers, containers, CI logs and remote shells, where the graphical interface is often unavailable.\n\nNext comes process control, remote access and scripting: ps, kill, ssh and a first shell script. The browser lab in this lesson is a safe place to practise the grammar before you touch a real machine.",
+      text: "Start with the terminal and prompt, then follow a command through shell parsing and expansion. Identify what is passed as arguments, how a path is resolved, and where permission is checked. Finally trace output and exit status. This sequence gives you a way to explain both a success and a failure.\n\nAs a final self-check, explain why cat ../readme.txt changes meaning after cd, why a missing search bit on a parent can block a readable file, and why standard error may still go to the terminal after stdout is redirected. State one piece of evidence that supports each claim. Repeat the path and mode checks in the practice terminal if your prediction differs from its output.\n\nThe same model prepares you for process control with ps and kill, remote sessions with ssh, and small shell scripts that check their own results. Those are next steps, not assessed here. The skill for now is reading a command well enough to predict what it will change.",
     },
   ],
   vocabulary: [
@@ -1304,21 +1308,315 @@ const linuxCommandLine: Lesson = {
         "Sending a command's input or output to a file or another stream instead of the terminal.",
       example: "Redirection with > replaces the file contents.",
     },
+    {
+      word: "terminal emulator",
+      zh: "终端模拟器",
+      definition:
+        "An interface that passes input to a shell or program and displays its output.",
+      example: "The terminal emulator displays the line printed by pwd.",
+    },
+    {
+      word: "working directory",
+      zh: "工作目录",
+      definition:
+        "The directory a process uses as the starting point for ordinary relative paths.",
+      example: "Run pwd to inspect the working directory.",
+      aliases: ["current working directory", "cwd"],
+    },
+    {
+      word: "built-in command",
+      zh: "内建命令",
+      definition: "An operation implemented by the shell itself.",
+      example:
+        "cd is a built-in command that changes the shell's own working directory.",
+      aliases: ["built-in", "built-ins"],
+    },
+    {
+      word: "external command",
+      zh: "外部命令",
+      definition: "A command provided by a program outside the shell.",
+      example: "grep is an external command that selects matching lines.",
+      aliases: ["external program"],
+    },
+    {
+      word: "path variable",
+      zh: "命令搜索路径",
+      definition:
+        "The PATH variable lists directories searched for external commands named without a slash.",
+      example: "Check the PATH variable if a known command cannot be found.",
+      aliases: ["PATH"],
+    },
+    {
+      word: "owner",
+      zh: "所有者",
+      definition:
+        "The user associated with a file for ownership and access checks.",
+      example: "The file owner can usually change its mode.",
+    },
+    {
+      word: "group",
+      zh: "组",
+      definition: "A named set of users that can share access to an object.",
+      example: "The group gets read access under mode 640.",
+    },
+    {
+      word: "file descriptor",
+      zh: "文件描述符",
+      definition:
+        "A per-process number that refers to an open file or other I/O endpoint.",
+      example: "File descriptor 2 normally carries diagnostics.",
+      aliases: ["fd"],
+    },
+    {
+      word: "standard input",
+      zh: "标准输入",
+      definition: "The default input stream, conventionally fd 0.",
+      example: "wc can read lines from standard input.",
+      aliases: ["stdin"],
+    },
+    {
+      word: "standard output",
+      zh: "标准输出",
+      definition: "The normal output stream, conventionally fd 1.",
+      example: "Redirect standard output to save the report.",
+      aliases: ["stdout"],
+    },
+    {
+      word: "standard error",
+      zh: "标准错误",
+      definition: "The stream for diagnostics, conventionally fd 2.",
+      example:
+        "Standard error still appears on screen after stdout is redirected.",
+      aliases: ["stderr"],
+    },
+    {
+      word: "exit status",
+      zh: "退出状态",
+      definition: "A number indicating the result of a command or pipeline.",
+      example: "An exit status of zero conventionally indicates success.",
+      aliases: ["exit code"],
+    },
+    {
+      word: "invoke",
+      zh: "调用",
+      definition: "Start or request a command or operation.",
+      example: "Invoke pwd to show the current directory.",
+      aliases: ["invokes"],
+    },
+    {
+      word: "resolve a path",
+      zh: "解析路径",
+      definition:
+        "Interpret path components to find an object from a starting directory.",
+      example: "Linux resolves a path one component at a time.",
+      aliases: ["resolves a path", "path resolution"],
+    },
+    {
+      word: "traverse",
+      zh: "逐级访问",
+      definition: "Pass through intermediate directories to reach a target.",
+      example: "You need search permission to traverse a directory.",
+    },
+    {
+      word: "inspect",
+      zh: "检查",
+      definition: "Look at an object or its properties to gather evidence.",
+      example: "Inspect the destination before overwriting it.",
+      aliases: ["inspects"],
+    },
+    {
+      word: "redirect",
+      zh: "重定向到",
+      definition: "Change where a process reads or writes a stream.",
+      example: "Redirect standard error to a separate diagnostics file.",
+      aliases: ["redirects", "redirected", "redirecting"],
+    },
+    {
+      word: "append",
+      zh: "追加",
+      definition: "Write new data after the existing contents.",
+      example: "Use >> to append to a file while keeping its previous lines.",
+      aliases: ["appends", "appending", "append to a file"],
+    },
+    {
+      word: "overwrite",
+      zh: "覆盖",
+      definition: "Replace existing data at a destination.",
+      example: "A copy operation can overwrite a file with the same name.",
+      aliases: ["overwrites", "overwriting"],
+    },
+    {
+      word: "truncate",
+      zh: "截断",
+      definition: "Shorten a file, often to zero length before a new write.",
+      example: "Opening a report with > may truncate the previous contents.",
+      aliases: ["truncates", "truncation"],
+    },
+    {
+      word: "quote",
+      zh: "加引号",
+      definition:
+        "Protect a string or part of a command from selected shell interpretations.",
+      example: "Quote a filename with spaces to keep it in a single argument.",
+      aliases: ["quotes", "quoting"],
+    },
+    {
+      word: "expand",
+      zh: "展开",
+      definition: "Turn shell syntax into its resulting words or values.",
+      example: "An unquoted leading tilde can expand to the home path.",
+      aliases: ["expands", "expansion"],
+    },
+    {
+      word: "shell variable",
+      zh: "Shell 变量",
+      definition:
+        "A named value stored in the current shell process and read with a dollar sign.",
+      example: 'A shell variable such as NAME="Cyber Path" exists only in that shell until exported.',
+      aliases: ["shell variables"],
+    },
+    {
+      word: "environment variable",
+      zh: "环境变量",
+      definition:
+        "A name-value pair exported from a process so child programs inherit it.",
+      example:
+        "HOME is an environment variable that usually names the current user's home directory.",
+      aliases: ["environment variables"],
+    },
+    {
+      word: "variable expansion",
+      zh: "变量展开",
+      definition:
+        "Replacing a parameter such as $NAME with its value before the command runs.",
+      example:
+        "Variable expansion turns echo \"$NAME\" into echo followed by the stored value.",
+      aliases: ["parameter expansion"],
+    },
+    {
+      word: "word splitting",
+      zh: "单词拆分",
+      definition:
+        "Splitting unquoted expansion results on whitespace into separate command arguments.",
+      example:
+        "Word splitting turns an unquoted name containing a space into two arguments.",
+      aliases: [],
+    },
+    {
+      word: "pathname expansion",
+      zh: "路径名展开",
+      definition:
+        "Matching an unquoted pattern against existing pathnames and replacing it with the matches.",
+      example:
+        "Pathname expansion replaces *.txt with the matching files in the current directory.",
+      aliases: ["filename expansion"],
+    },
+    {
+      word: "glob",
+      zh: "通配符模式",
+      definition:
+        "A shell pattern using *, ?, or bracket expressions to match pathnames.",
+      example:
+        "The glob report[1-3].txt matches report1.txt, report2.txt and report3.txt.",
+      aliases: ["globs", "glob pattern"],
+    },
+    {
+      word: "single quotes",
+      zh: "单引号",
+      definition:
+        "Quotes that preserve every character literally, including dollar signs and backslashes.",
+      example:
+        "Single quotes keep $HOME literal, so echo '$HOME' prints the dollar sign.",
+      aliases: ["single quote"],
+    },
+    {
+      word: "double quotes",
+      zh: "双引号",
+      definition:
+        "Quotes that allow variable expansion while preserving the result as one argument.",
+      example:
+        "Double quotes let echo \"$HOME\" print the expanded home path as one argument.",
+      aliases: ["double quote"],
+    },
+    {
+      word: "quote removal",
+      zh: "引号移除",
+      definition:
+        "The final shell step that deletes quote characters before passing arguments to a program.",
+      example:
+        "Quote removal means the program receives the text without the surrounding quote characters.",
+      aliases: [],
+    },
+    {
+      word: "argument",
+      zh: "参数",
+      definition:
+        "A word passed to a command after the shell finishes expansion and splitting.",
+      example:
+        "Each argument reaches the program as one element of its argument vector.",
+      aliases: ["arguments"],
+    },
+    {
+      word: "change directory",
+      zh: "切换工作目录",
+      definition: "Set a process working directory to a different path.",
+      example: "Use cd to change directory before reading a relative path.",
+      aliases: ["changes directory"],
+    },
+    {
+      word: "run a command",
+      zh: "执行命令",
+      definition:
+        "Ask the shell to perform a built-in operation or start a program.",
+      example: "Read each argument before you run a command.",
+    },
+    {
+      word: "elevated privileges",
+      zh: "提升的权限",
+      definition:
+        "Authority beyond the ordinary permissions of the current session.",
+      example: "Do not run an unfamiliar command with elevated privileges.",
+      aliases: ["execute with elevated privileges"],
+    },
+    {
+      word: "permission denied",
+      zh: "权限不足",
+      definition:
+        "An access attempt failed; the failure may concern a parent directory or the target.",
+      example:
+        "Permission denied can mean a parent directory lacks search permission.",
+    },
+    {
+      word: "command not found",
+      zh: "找不到命令",
+      definition: "The shell could not locate the command it was asked to run.",
+      example:
+        "After command not found, check the spelling and command search path.",
+    },
+    {
+      word: "shell pipeline",
+      zh: "管道链",
+      definition:
+        "A series of commands connected so one command's output feeds the next.",
+      example: "The shell pipeline passes matching lines from grep to wc.",
+    },
   ],
   labs: ["terminal"],
   commands: [
     {
       command: "pwd; ls -la; cd ~",
       explanation:
-        "先确认位置、再列出全部文件（含隐藏文件）、最后回到主目录。三条命令都只读，适合作为登录后的第一步。",
+        "先确认位置、再列出全部文件（含隐藏文件）、最后回到主目录。pwd 与 ls 不修改文件，cd 改变当前 Shell 的工作目录。复合命令仅供真实 Linux 练习；模拟终端中逐条输入。",
     },
     {
-      command: "mkdir -p ~/notes && echo hello > ~/notes/today.txt && cat ~/notes/today.txt",
+      command:
+        "mkdir -p ~/notes && echo hello > ~/notes/today.txt && cat ~/notes/today.txt",
       explanation:
         "创建目录、写入一行内容并读回验证。注意 > 会覆盖原内容，>> 才是追加。",
     },
     {
-      command: "ls -l ~/notes/today.txt; chmod 600 ~/notes/today.txt; ls -l ~/notes/today.txt",
+      command:
+        "ls -l ~/notes/today.txt; chmod 600 ~/notes/today.txt; ls -l ~/notes/today.txt",
       explanation:
         "先用 ls -l 读取权限位，再用 chmod 600 去掉组和其他人的读写权限，最后复查确认变化。",
     },
@@ -1329,13 +1627,13 @@ const linuxCommandLine: Lesson = {
       prompt: "What does the shell do when you type a command?",
       options: [
         "It compiles the command into machine code and runs it on the CPU directly",
-        "It parses and expands the command, then asks the operating system to execute a program",
+        "It parses and expands the command, then runs a built-in itself or starts an external program",
         "It sends the command to the terminal emulator for execution",
         "It stores the command in the file system",
       ],
       answer: 1,
       explanation:
-        "The shell interprets the line, expands paths and variables, then requests execution through the operating system.",
+        "The shell parses and expands the line. A built-in such as cd or export runs inside the shell; for an external command, the shell asks the operating system to start a new process.",
     },
     {
       id: "l2",
@@ -1353,7 +1651,7 @@ const linuxCommandLine: Lesson = {
     },
     {
       id: "l3",
-      prompt: "What does chmod 640 allow?",
+      prompt: "What does chmod 640 allow for a regular file?",
       options: [
         "Owner reads and writes; group reads; others have no access",
         "Everyone reads and writes",
@@ -1389,20 +1687,65 @@ const linuxCommandLine: Lesson = {
       ],
       answer: 1,
       explanation:
-        "Permission denied means the path resolved but the access check failed, so inspect permissions and ownership.",
+        "An access check failed, possibly while traversing a parent directory. Inspect search permission, ownership and policy.",
+    },
+    {
+      id: "l6",
+      prompt:
+        "You are in /home/student/projects. readme.txt is readable, but search permission on its parent /home/student has been removed for your user. What happens when you try cat ../readme.txt on Linux?",
+      options: [
+        "It fails because traversing the parent requires search permission",
+        "It succeeds because the file itself is readable",
+        "It runs readme.txt as a program",
+        "It searches PATH for readme.txt",
+      ],
+      answer: 0,
+      explanation:
+        "Each directory on a pathname must allow search for this ordinary user.",
+      feedback: [
+        "The parent must be traversable even when the final file allows reading.",
+        "The read bit on the file is checked after reaching it; it cannot replace parent search access.",
+        "cat asks the kernel to read bytes, not execute the target.",
+        "PATH is for command lookup, not the target argument of cat.",
+      ],
+    },
+    {
+      id: "l7",
+      prompt:
+        "In Bash, original stdout is the terminal. A program writes normal output and an error. With command 2>&1 > out.txt, where does each go?",
+      options: [
+        "Both go to out.txt",
+        "Both go to the terminal",
+        "Normal output goes to out.txt; the error goes to the terminal",
+        "Normal output goes to the terminal; the error goes to out.txt",
+      ],
+      answer: 2,
+      explanation: "Bash applies redirections from left to right.",
+      feedback: [
+        "This would be the result of > out.txt 2>&1, with duplication after stdout changes.",
+        "The final > changes stdout to the file.",
+        "fd 2 copies the terminal destination first, then fd 1 alone moves to out.txt.",
+        "The operator > without a descriptor redirects fd 1, not fd 2.",
+      ],
     },
   ],
   exercises: [
     {
       level: "Understand",
-      prompt: "Which part of ls -l /var/log is the argument?",
-      options: ["ls", "-l", "/var/log", "The whole line"],
-      answer: 2,
+      prompt:
+        "In ls -l /var/log, which part is the argument? With NAME=\"Cyber Path\" and files file1.txt and file2.txt, what does printf '<%s>\\n' \"$NAME\" *.txt receive after the command name?",
+      options: [
+        "/var/log; the format, Cyber Path, file1.txt and file2.txt",
+        "/var/log; the format, Cyber, Path, file1.txt and file2.txt",
+        "ls; the format, Cyber Path, file1.txt and file2.txt",
+        "/var/log; the format, Cyber Path and the literal *.txt",
+      ],
+      answer: 0,
       feedback: [
-        "ls is the command being run.",
-        "-l is an option that changes the output format.",
-        "Correct. The path names what the command operates on.",
-        "The whole line is a command line, not a single argument.",
+        "Correct. /var/log is the path argument; quoting keeps Cyber Path as one argument, and the unquoted glob expands to the two filenames.",
+        "The unquoted name would split, but double quotes preserve Cyber Path as one argument.",
+        "ls is the command, not the argument; /var/log is the path it acts on.",
+        "An unquoted glob is expanded by the shell; the program receives the matching filenames, not the literal pattern.",
       ],
     },
     {
@@ -1434,6 +1777,24 @@ const linuxCommandLine: Lesson = {
         "777 changes permissions for all three audiences, not only the owner.",
         "Correct. The error may disappear while the security problem grows.",
         "chmod changes metadata; it does not delete the file.",
+      ],
+    },
+    {
+      id: "lin-explain-flow",
+      level: "Explain",
+      prompt:
+        "Explain in English what happens when you type cat ../readme.txt from /home/student/projects. Then explain why an error may still appear after redirecting stdout.",
+      hints: [
+        "Identify which component receives and parses the line.",
+        "Name the directory used to resolve the relative argument.",
+        "Track fd 1 and fd 2 separately.",
+      ],
+      reference:
+        "The terminal emulator forwards keystrokes and the shell parses the words. The shell resolves the command name cat; cat asks the operating system to open its argument relative to the inherited working directory. The parent of projects is student, so the target is /home/student/readme.txt, assuming the lookup and permissions succeed. Redirecting fd 1 alone leaves diagnostics on fd 2, usually the terminal.",
+      pitfalls: [
+        "The terminal does not parse or execute cat.",
+        "PATH searches for commands, not the relative file argument.",
+        "Redirecting stdout alone does not move stderr.",
       ],
     },
   ],

@@ -101,3 +101,16 @@ it("accepts the exact previous OS quiz shape without accepting mismatched new qu
     "测验成绩与错题记录不一致",
   );
 });
+
+it("accepts original five-question Linux summaries but rejects a new wrong ID in that shape", () => {
+  const progress = initialProgress();
+  const linux = progress.lessons["linux-command-line"];
+  Object.assign(linux, { latest: 4, best: 5, incorrect: ["l5"] });
+  expect(
+    parseProgress(JSON.stringify(progress)).lessons["linux-command-line"],
+  ).toEqual(linux);
+  linux.incorrect = ["l7"];
+  expect(() => parseProgress(JSON.stringify(progress))).toThrow(
+    "测验成绩与错题记录不一致",
+  );
+});

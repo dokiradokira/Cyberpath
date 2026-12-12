@@ -1,4 +1,4 @@
-﻿import { expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { availableLessons, lessons } from "../src/content/lessons";
 import { foundationsLessons } from "../src/content/lessons/foundations";
 import { labInfo } from "../src/lib/labs";
@@ -31,11 +31,9 @@ it("adds exactly three available foundations lessons after the published course"
     expect(labInfo[meta.lab as keyof typeof labInfo]?.title).toBeTruthy();
     expect(lesson.sections.length).toBeGreaterThanOrEqual(7);
     expect(lesson.quiz).toHaveLength(
-      lesson.id === "operating-systems-basics" ? 7 : 5,
+      lesson.id === "how-computers-work" ? 5 : 7,
     );
-    expect(lesson.exercises).toHaveLength(
-      lesson.id === "linux-command-line" ? 3 : 4,
-    );
+    expect(lesson.exercises).toHaveLength(4);
     expect(lesson.vocabulary.length).toBeGreaterThanOrEqual(5);
     expect(lesson.commands.length).toBeGreaterThanOrEqual(3);
     // The new lessons must be reachable in display order, not appended at random.
@@ -68,11 +66,12 @@ it("writes teaching depth with goals, cases, exercises and targeted feedback", (
     expect(lesson.brief!.technicalGoals.length).toBeGreaterThanOrEqual(4);
     expect(lesson.brief!.englishGoals.length).toBeGreaterThanOrEqual(3);
     expect(lesson.brief!.completion).toMatch(/[\u4e00-\u9fff]/);
-    expect(lesson.exercises!.map((e) => e.level)).toEqual(
-      lesson.id !== "linux-command-line"
-        ? ["Understand", "Apply", "Reason", "Explain"]
-        : ["Understand", "Apply", "Reason"],
-    );
+    expect(lesson.exercises!.map((e) => e.level)).toEqual([
+      "Understand",
+      "Apply",
+      "Reason",
+      "Explain",
+    ]);
     expect(new Set(lesson.exercises!.map((e) => e.id ?? e.level)).size).toBe(
       lesson.exercises!.length,
     );
@@ -222,6 +221,62 @@ it("keeps write-back, pipeline and stored-program caveats explicit", () => {
   if (explain.level === "Explain") {
     expect(explain.hints.length).toBeGreaterThanOrEqual(3);
     expect(explain.pitfalls.join(" ").toLowerCase()).toContain("swapping");
+  }
+});
+
+it("teaches shell expansion before asking learners to explain the shell", () => {
+  const lesson = foundationsLessons[2];
+  const shell = lesson.sections
+    .find((s) => s.id === "lin-shell")!
+    .text.toLowerCase();
+  for (const phrase of [
+    "shell variable",
+    "environment variable",
+    "$name",
+    "single quotes",
+    "double quotes",
+    "word splitting",
+    "pathname expansion",
+    "quote removal",
+  ])
+    expect(shell).toContain(phrase);
+  const words = new Set(lesson.vocabulary.map((v) => v.word));
+  for (const required of [
+    "shell variable",
+    "environment variable",
+    "variable expansion",
+    "word splitting",
+    "pathname expansion",
+    "glob",
+    "single quotes",
+    "double quotes",
+    "quote removal",
+    "argument",
+  ])
+    expect(words.has(required)).toBe(true);
+  const permissions = lesson.sections.find((s) => s.id === "lin-permissions")!.text;
+  expect(permissions).toContain("rwxr-xr-x");
+  expect(permissions).toContain("execute bit means");
+  expect(permissions).toContain("search this directory");
+});
+
+it("aligns shell quiz wording, goals and the argument-vector exercise", () => {
+  const lesson = foundationsLessons[2];
+  const l1 = lesson.quiz.find((q) => q.id === "l1")!;
+  expect(l1.options[l1.answer]).toContain("built-in");
+  expect(l1.options[l1.answer]).toContain("external");
+  expect(l1.explanation).toContain("built-in");
+  expect(l1.explanation).toContain("external");
+  const l3 = lesson.quiz.find((q) => q.id === "l3")!;
+  expect(l3.prompt).toContain("regular file");
+  expect(lesson.brief!.technicalGoals.join(" ")).toContain("argument vector");
+  expect(lesson.objectives.join(" ")).toContain("shell variables");
+  const exercise = lesson.exercises![0];
+  expect(exercise.level).toBe("Understand");
+  if (exercise.level === "Understand") {
+    expect(exercise.prompt).toContain("printf");
+    expect(exercise.options[exercise.answer]).toContain("file2.txt");
+    expect(exercise.feedback[exercise.answer]).toContain("glob");
   }
 });
 

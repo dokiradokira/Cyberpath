@@ -1,5 +1,11 @@
 # CyberPath 项目状态
 
+## Lesson 06 完整教学升级（2026-11-28）
+
+从已合并 Lesson 05 且 master CI 通过的 `a267b67` 建立 `feature/lesson-06-learning-experience`。八章增加英文机制解释和原创图解；路径章嵌入同一个 TerminalLab，文件与权限章回链保留会话。新增共享词条、Explain、l6/l7 和旧五题兼容读取。Lesson 04/05 内容、既有 ID、存储结构及 README 用户修改保留。审查范围、图解、测试与真机限制见 [Lesson 06 审查包](LESSON_06_REVIEW_PACKAGE.md)。
+
+本地静态检查、构建、164 单元、Lesson 06 定向 4 项和 LAN 2 项通过。完整浏览器运行 138/140；两个 WebKit 词汇用例补齐水合同步后双引擎复跑 4/4，未再次运行完整套件。等待独立教学评审。
+
 ## Lesson 05 第三轮送审修复
 
 在 `feature/lesson-05-learning-experience`、基线 `e21830f` 上修复混合题数成绩排名与旧五题摘要读取，加入 RR q=2 计算练习及移动遮挡回归。README 原改动保留，Lesson 04／06 内容块与基线一致。实现、测试和真机清单见 [第三轮送审记录](LESSON_05_FINAL_REVIEW.md)。此阶段停在本地，等待独立审查。
